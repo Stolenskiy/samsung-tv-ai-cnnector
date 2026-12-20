@@ -27,6 +27,7 @@ One line per document: what it is and when to read it.
   - ADR-0006 configuration home, several TVs, secrets outside the repo
   - ADR-0007 jar in stage 1, Docker image in stage 3
   - ADR-0008 test strategy: fake TV, raw JSON-RPC stdio tests, on-device checks, repo checks
+  - ADR-0009 the server reads `config.yml` itself, so a broken file is reported in the chat
 
 ## Specs
 

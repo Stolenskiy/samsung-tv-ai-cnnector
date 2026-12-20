@@ -123,6 +123,44 @@ class StdioServerTest {
     }
 
     @Test
+    @DisplayName("FND-MCP-R4: malformed YAML does not stop the server; tv_status reports it")
+    void malformedYamlIsReported() throws Exception {
+        writeConfig("""
+                tv-agent:
+                  tvs: [
+                    - id: a
+                """);
+        final StdioMcpSession session = start();
+        final JsonNode call;
+        try (session) {
+            session.initialize(TIMEOUT);
+            call = session.callTool("tv_status", Map.of(), TIMEOUT);
+        }
+        assertThat(StdioMcpSession.text(call)).contains("is not valid YAML");
+        assertThat(session.nonJsonRpcLines()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("FND-MCP-R4: a value of the wrong type does not stop the server; tv_status reports it")
+    void wrongTypeIsReported() throws Exception {
+        writeConfig("""
+                tv-agent:
+                  tvs:
+                    - id: a
+                      host: 192.0.2.1
+                      rest-port: abc
+                """);
+        final StdioMcpSession session = start();
+        final JsonNode call;
+        try (session) {
+            session.initialize(TIMEOUT);
+            call = session.callTool("tv_status", Map.of(), TIMEOUT);
+        }
+        assertThat(StdioMcpSession.text(call)).contains("tv-agent.tvs[0].rest-port");
+        assertThat(session.nonJsonRpcLines()).isEmpty();
+    }
+
+    @Test
     @DisplayName("FND-MCP-R2, FND-REG-R3: a stray application.yml in the working directory is ignored")
     void ignoresConfigInWorkingDirectory() throws Exception {
         Files.writeString(otherWorkDir.resolve("application.yml"), """

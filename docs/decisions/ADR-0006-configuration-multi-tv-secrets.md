@@ -1,6 +1,7 @@
 # ADR-0006: Configuration home, several TVs, secrets outside the repository
 
-- Status: accepted (user reviewed the architecture, 2026-12-20)
+- Status: accepted (user reviewed the architecture, 2026-12-20); how `config.yml` is loaded is
+  superseded by ADR-0009
 - Date: 2026-12-20
 - Deciders: agent, from the kickoff interview (several TVs in different rooms; later anyone may
   run it in Docker)

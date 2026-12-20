@@ -4,7 +4,7 @@
 
 Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff).
 
-- Works: E0 is done (F-FND-001..005). `./scripts/verify.sh` is green, with 52 tests: about 1 s
+- Works: E0 is done (F-FND-001..005). `./scripts/verify.sh` is green, with 60 tests: about 1 s
   warm and 11 s on a full rerun without the build cache. `./scripts/init.sh` builds
   `mcp-server/build/libs/tv-agent.jar` (stdio MCP server, tool `tv_status`, read-only, several
   TVs). It starts in about 1.2 s and its smoke check reached all three TVs. The user asked for
@@ -20,8 +20,8 @@ Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff).
     `tools/device-spike/TvWs.java`.
   - Otherwise: implement F-TV-001 (pairing) against the fake TV. E1 features can be built before
     the spike; their on-device checks then wait in `awaiting-device-check`.
-- Open: F-FND-004 Q1 (should YAML and type errors in `config.yml` be reported by the tools?
-  Today the server fails to start and `init.sh` shows the error).
+- Done after the approvals: F-FND-004 Q1. A broken `config.yml` (bad YAML, wrong types) is now
+  reported by `tv_status` instead of stopping the server (ADR-0009).
 
 ## Session log
 

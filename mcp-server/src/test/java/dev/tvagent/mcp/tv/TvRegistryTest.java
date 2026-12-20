@@ -1,5 +1,6 @@
 package dev.tvagent.mcp.tv;
 
+import dev.tvagent.mcp.config.LoadedConfig;
 import dev.tvagent.mcp.config.TvAgentProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ class TvRegistryTest {
     }
 
     private static TvRegistry registry(final TvAgentProperties.Tv... tvs) {
-        return new TvRegistry(new TvAgentProperties(List.of(tvs), Duration.ofSeconds(1)));
+        return new TvRegistry(LoadedConfig.of(new TvAgentProperties(List.of(tvs), Duration.ofSeconds(1))));
     }
 
     private static final TvAgentProperties.Tv QN85C = tv("qn85c", "Samsung QN85C 65", List.of("bedroom", "Спальня"), true);

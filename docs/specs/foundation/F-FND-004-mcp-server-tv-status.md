@@ -28,10 +28,11 @@ Server:
 - **FND-MCP-R3** The server shall read TVs from `TV_AGENT_HOME/config.yml` (`TV_AGENT_HOME` from
   the environment, default `<user home>/.tv-agent`), let environment variables override values,
   and start normally when the file does not exist.
-- **FND-MCP-R4** If the configuration is invalid (duplicate ids, missing id or host, a
-  `rest-port` outside 1–65535, more than one default), then the server shall still start and
-  every TV tool shall return the configuration problems instead of acting. (Malformed YAML or a
-  value of the wrong type still stops startup; `scripts/init.sh` shows the error. See Q1.)
+- **FND-MCP-R4** If the configuration is invalid (malformed YAML, a value of the wrong type in
+  the file or an environment variable, duplicate ids, missing id or host, a `rest-port` outside
+  1–65535, more than one default), then the server shall still start and every TV tool shall
+  return the configuration problems instead of acting. A problem names the setting or the file
+  line.
 - **FND-MCP-R5** When a TV tool receives a `tv` argument, the server shall resolve it, ignoring
   case, by id, then name, then room alias; if nothing matches, it shall return an error that
   lists the configured TVs (id, name, rooms); if the first level that matches finds several TVs
@@ -88,9 +89,8 @@ Server:
 
 ## Open questions
 
-- Q1: Should malformed YAML and values of the wrong type (`rest-port: abc`) also be reported by
-  the tools instead of stopping startup? Today Claude Desktop shows the server as failed and
-  `scripts/init.sh` prints the error. (user)
+- Q1 (decided by the user, 2026-12-20): malformed YAML and values of the wrong type are reported
+  by the tools like the other problems; the server no longer fails to start (ADR-0009).
 
 ## Verification
 
@@ -110,6 +110,7 @@ Server:
 
 ## Changelog
 
+- 2026-12-20: FND-MCP-R4 extended to malformed YAML and wrong types (the user decided Q1: "виправи", approved-by: user). `config.yml` is now read by `TvAgentConfigLoader` instead of `spring.config.import` (ADR-0009); tests `TvAgentConfigLoaderTest` and `StdioServerTest`.
 - 2026-12-20: implemented; verify green.
 - 2026-12-20: refinements after the spec review, matching the implementation: R2 (decoded TV
   name), R3 (retry after any failed attempt), R4 (`rest-port` range; YAML and type errors are not

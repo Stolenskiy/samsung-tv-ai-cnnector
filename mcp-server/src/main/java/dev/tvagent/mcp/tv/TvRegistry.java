@@ -1,5 +1,6 @@
 package dev.tvagent.mcp.tv;
 
+import dev.tvagent.mcp.config.LoadedConfig;
 import dev.tvagent.mcp.config.TvAgentProperties;
 import org.springframework.stereotype.Component;
 
@@ -33,9 +34,11 @@ public class TvRegistry {
     private final List<TvAgentProperties.Tv> tvs;
     private final List<String> problems;
 
-    public TvRegistry(final TvAgentProperties properties) {
-        this.tvs = List.copyOf(properties.tvs());
-        this.problems = List.copyOf(validate(this.tvs));
+    public TvRegistry(final LoadedConfig config) {
+        this.tvs = List.copyOf(config.properties().tvs());
+        final List<String> all = new ArrayList<>(config.problems());
+        all.addAll(validate(this.tvs));
+        this.problems = List.copyOf(all);
     }
 
     public List<TvAgentProperties.Tv> all() {

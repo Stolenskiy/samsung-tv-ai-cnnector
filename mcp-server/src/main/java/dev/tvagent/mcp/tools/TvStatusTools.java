@@ -50,12 +50,12 @@ public class TvStatusTools {
         final String configFile = home.configFile().toString();
         if (!registry.problems().isEmpty()) {
             return new TvStatusReport(configFile, registry.problems(), null,
-                    "Fix these problems in the config file, then restart Claude Desktop.", List.of());
+                    "Fix these problems in the config file, then restart the server (restart Claude Desktop, or start a new Claude Code session).", List.of());
         }
         if (registry.all().isEmpty()) {
             return new TvStatusReport(configFile, List.of(), null,
                     "No TVs are configured. Create " + configFile
-                            + " with your TVs (see README.md, section \"Configure your TVs\"), then restart Claude Desktop.",
+                            + " with your TVs (see README.md, section \"Configure your TVs\"), then restart the server (restart Claude Desktop, or start a new Claude Code session).",
                     List.of());
         }
         return switch (registry.selectForStatus(tv)) {

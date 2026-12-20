@@ -6,8 +6,6 @@ spring:
     banner-mode: off
     web-application-type: none
     log-startup-info: false
-  config:
-    import: "optional:file:${TV_AGENT_HOME:${user.home}/.tv-agent}/config.yml"
   ai:
     mcp:
       server:

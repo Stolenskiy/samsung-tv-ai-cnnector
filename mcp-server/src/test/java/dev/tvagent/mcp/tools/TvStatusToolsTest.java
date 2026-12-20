@@ -24,7 +24,7 @@ class TvStatusToolsTest {
 
     private TvStatusTools tools(final TvAgentProperties.Tv... tvs) {
         final TvAgentProperties properties = new TvAgentProperties(List.of(tvs), TIMEOUT);
-        return new TvStatusTools(new TvRegistry(properties), new StatusProbe(TIMEOUT), new TvAgentHome(home.toString()));
+        return new TvStatusTools(new TvRegistry(dev.tvagent.mcp.config.LoadedConfig.of(properties)), new StatusProbe(TIMEOUT), new TvAgentHome(home.toString()));
     }
 
     private static TvAgentProperties.Tv tv(final String id, final FakeTv fake, final boolean isDefault,

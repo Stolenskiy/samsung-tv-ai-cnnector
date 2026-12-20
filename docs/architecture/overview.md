@@ -94,8 +94,9 @@ HTTPS services.
 | `data/` | SQLite database (E4) | personal |
 | `logs/` | server log files | may contain titles |
 
-Spring Boot imports `config.yml` with `spring.config.import`, so every value can also come from
-environment variables. Nothing in the repository contains real hosts, MACs or tokens.
+The server reads `config.yml` itself and binds it with Spring's binder; environment variables
+override any value, and a broken file is reported by the tools instead of stopping the server
+(ADR-0009). Nothing in the repository contains real hosts, MACs or tokens.
 
 ## Logging
 
