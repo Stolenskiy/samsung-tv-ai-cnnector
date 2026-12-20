@@ -34,8 +34,9 @@ read by the user, and checking candidate ids with the read-only status request.
 - **AC2** (TV-APPID-R1): fake that never answers → `UNSUPPORTED` after the (shortened) wait.
 - **AC3** (TV-APPID-R3): candidates `A` (404) and `B` (200) → `B` reported; the fake log shows only
   `GET`.
-- **AC4** (on device): the QN85C ids for MEGOGO and Sweet.tv are found; launching each by id opens
-  the app.
+- **AC4** (on device): the QN85C ids for MEGOGO and Sweet.tv are found; `tv_launch_app megogo`
+  and `tv_launch_app sweettv` each open the app (with F-TV-005 done; otherwise by id with the
+  spike tool).
 
 ## Out of scope
 
@@ -47,7 +48,7 @@ read by the user, and checking candidate ids with the read-only status request.
 
 ## Verification
 
-- Automated: `./gradlew :tv-client:test --tests '*AppIdProbe*'`
+- Automated: `./gradlew :tv-client:test --tests '*AppIdProbe*' :mcp-server:test --tests '*ListApps*'`
 - On device: AC4.
 
 ## Plan
@@ -57,4 +58,5 @@ read by the user, and checking candidate ids with the read-only status request.
 
 ## Changelog
 
+- 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`; AC4 launches by alias (moved here from F-TV-005 AC4).
 - 2026-12-20: created (draft).

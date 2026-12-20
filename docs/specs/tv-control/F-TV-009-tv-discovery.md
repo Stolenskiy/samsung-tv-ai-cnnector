@@ -49,7 +49,7 @@ community integrations, for `urn:samsung.com:device:RemoteControlReceiver:1` (hy
 
 ## Verification
 
-- Automated: `./gradlew :tv-client:test --tests '*Discovery*'`
+- Automated: `./gradlew :tv-client:test --tests '*Discovery*' :mcp-server:test --tests '*TvDiscover*'`
 - On device (read-only, agent): AC4.
 
 ## Plan
@@ -59,4 +59,5 @@ community integrations, for `urn:samsung.com:device:RemoteControlReceiver:1` (hy
 
 ## Changelog
 
+- 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`.
 - 2026-12-20: created (draft).

@@ -1,6 +1,6 @@
 # ADR-0005: Test strategy: fake TV, stdio integration tests, on-device checks, repo checks
 
-- Status: accepted (user reviewed the architecture, 2026-12-20)
+- Status: superseded by ADR-0008 (accepted 2026-12-20 after the user reviewed the architecture)
 - Date: 2026-12-20
 - Deciders: agent
 

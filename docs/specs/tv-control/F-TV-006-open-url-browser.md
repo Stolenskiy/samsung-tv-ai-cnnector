@@ -44,7 +44,7 @@ video in the TV browser is not expected to work (hypothesis).
 
 ## Verification
 
-- Automated: `./gradlew :tv-client:test --tests '*Browser*'`
+- Automated: `./gradlew :tv-client:test --tests '*Browser*' :mcp-server:test --tests '*OpenUrl*'`
 - On device: AC3.
 
 ## Plan
@@ -54,4 +54,5 @@ video in the TV browser is not expected to work (hypothesis).
 
 ## Changelog
 
+- 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`.
 - 2026-12-20: created (draft).

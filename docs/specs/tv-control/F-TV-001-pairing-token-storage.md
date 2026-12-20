@@ -80,8 +80,12 @@ explicit: a prompt must never appear by surprise while someone is watching.
   DEV-PAIR-R4; the spec assumes 8002 only)
 - Q2: The fake TV needs a TLS WebSocket server. The JDK has a WebSocket client but no server;
   either a small RFC 6455 server on `SSLServerSocket` in `tv-fake` (JDK only, test certificate
-  made with `keytool` at test start) or a test-scoped library. Proposed: JDK only. (user, at
-  approval)
+  made with `keytool` at test start) or a test-scoped library. Proposed: JDK only, which keeps
+  FND-FAKE-R6 unchanged; a library changes FND-FAKE-R6 and is allowed by ADR-0008 item 1. (user,
+  at approval)
+- Q4: After the spike, the TV may already know the client name `TV Agent`. With "Access
+  Notification: First Time Only" it may then grant a token without a prompt. AC6 records
+  whatever happens (DEV-PAIR-R2 shows the behaviour first).
 - Q3: Custom trust in `java.net.http` without a global hostname-verification switch: a scoped
   `X509ExtendedTrustManager` that checks the fingerprint is expected to work; confirm in the
   first implementation task. (research)
@@ -101,4 +105,6 @@ explicit: a prompt must never appear by surprise while someone is watching.
 
 ## Changelog
 
+- 2026-12-20: Q2 now names FND-FAKE-R6 and ADR-0008; added Q4, because the spike token is kept
+  apart (F-DEV-001) and the TV may remember the client name.
 - 2026-12-20: created (draft).

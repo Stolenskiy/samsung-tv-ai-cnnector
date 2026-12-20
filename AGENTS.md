@@ -58,7 +58,8 @@ JDK 25 is required. Config for real TVs: `~/.tv-agent/config.yml` (example in `R
   never delete entries or rewrite another feature's scope. `passes` becomes true only after the
   automated checks pass and, if `on_device` is set, after the user confirmed it in this session.
 - Decisions live in `docs/decisions/` (ADRs). Do not re-argue them; with new evidence write a new
-  ADR that supersedes the old one.
+  ADR that supersedes the old one. The one exception: adding a module updates ADR-0002's module
+  list in place, as that ADR says.
 - Java style: `final` on parameters, locals and loop variables in new code; libraries
   (`tv-client`, later `memory`) stay free of Spring.
 - Small commits that reference the feature ID, e.g. `F-TV-001: store tokens per TV`. Commit to

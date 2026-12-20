@@ -105,11 +105,11 @@
         "F-FND-004"
       ],
       "verification": {
-        "automated": "./gradlew :tv-client:test --tests '*Pairing*' --tests '*TokenStore*'",
+        "automated": "./gradlew :tv-client:test --tests '*Pairing*' --tests '*TokenStore*' :mcp-server:test --tests '*Pair*'",
         "on_device": "User accepts the pairing prompt on the QN85C once; a second connection opens without a prompt."
       },
       "passes": false,
-      "notes": ""
+      "notes": "Kickoff fresh-agent check 2026-12-20: verification matches the spec (adds the tv_pair tests)."
     },
     {
       "id": "F-TV-002",
@@ -155,10 +155,10 @@
       ],
       "verification": {
         "automated": "./gradlew :tv-client:test --tests '*LaunchLadder*' :mcp-server:test --tests '*LaunchApp*'",
-        "on_device": "Netflix, YouTube, MEGOGO and Sweet.tv each open on the QN85C within 10 s after tv_launch_app."
+        "on_device": "Netflix and YouTube each open on the QN85C within 10 s after tv_launch_app; a Netflix title id opens that title."
       },
       "passes": false,
-      "notes": ""
+      "notes": "Kickoff fresh-agent check 2026-12-20: MEGOGO and Sweet.tv launch moved to F-TV-008, which finds their ids."
     },
     {
       "id": "F-TV-003",
@@ -186,11 +186,11 @@
         "F-TV-001"
       ],
       "verification": {
-        "automated": "./gradlew :tv-client:test --tests '*TextInput*'",
+        "automated": "./gradlew :tv-client:test --tests '*TextInput*' :mcp-server:test --tests '*TypeText*'",
         "on_device": "Text in Ukrainian and English appears in the YouTube search field."
       },
       "passes": false,
-      "notes": ""
+      "notes": "Kickoff fresh-agent check 2026-12-20: verification also runs the mcp-server tool tests, matching the spec."
     },
     {
       "id": "F-TV-006",
@@ -203,11 +203,11 @@
         "F-DEV-001"
       ],
       "verification": {
-        "automated": "./gradlew :tv-client:test --tests '*Browser*'",
+        "automated": "./gradlew :tv-client:test --tests '*Browser*' :mcp-server:test --tests '*OpenUrl*'",
         "on_device": "The TV browser opens the requested page."
       },
       "passes": false,
-      "notes": ""
+      "notes": "Kickoff fresh-agent check 2026-12-20: verification also runs the mcp-server tool tests, matching the spec."
     },
     {
       "id": "F-TV-008",
@@ -219,11 +219,11 @@
         "F-TV-004"
       ],
       "verification": {
-        "automated": "./gradlew :tv-client:test --tests '*AppIdProbe*'",
-        "on_device": "The probe finds the MEGOGO and Sweet.tv IDs on the QN85C; launching each by ID opens the app."
+        "automated": "./gradlew :tv-client:test --tests '*AppIdProbe*' :mcp-server:test --tests '*ListApps*'",
+        "on_device": "The probe finds the MEGOGO and Sweet.tv IDs on the QN85C; tv_launch_app opens each app."
       },
       "passes": false,
-      "notes": ""
+      "notes": "Kickoff fresh-agent check 2026-12-20: verification also runs the mcp-server tool tests, matching the spec."
     },
     {
       "id": "F-TV-009",
@@ -235,11 +235,30 @@
         "F-FND-004"
       ],
       "verification": {
-        "automated": "./gradlew :tv-client:test --tests '*Discovery*'",
+        "automated": "./gradlew :tv-client:test --tests '*Discovery*' :mcp-server:test --tests '*TvDiscover*'",
         "on_device": "tv_discover lists the three TVs in the house with model names."
       },
       "passes": false,
-      "notes": "Added 2026-12-20: several TVs in the house and the stage 3 first-run setup need discovery."
+      "notes": "Added 2026-12-20: several TVs in the house and the stage 3 first-run setup need discovery. Kickoff fresh-agent check 2026-12-20: verification also runs the mcp-server tool tests, matching the spec."
+    },
+    {
+      "id": "F-TV-010",
+      "title": "E1 acceptance on all three TVs (vision success criteria 1 and 4)",
+      "epic": "E1-tv-control",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-002",
+        "F-TV-003",
+        "F-TV-005",
+        "F-TV-007"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": "Criterion 1: from standby, 'turn on the TV and open Netflix' works on the QN85C within 15 s in 9 of 10 attempts. Criterion 4: on each of the three TVs, power on, open YouTube, type text and power off work when the TV is named by room, and a request without a name goes to the default TV."
+      },
+      "passes": false,
+      "notes": "Kickoff fresh-agent check 2026-12-20: added because vision.md success criteria 1 and 4 had no backlog item; includes pairing the two other TVs."
     },
     {
       "id": "F-CAT-001",

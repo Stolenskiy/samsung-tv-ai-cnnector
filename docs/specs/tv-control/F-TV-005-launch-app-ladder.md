@@ -54,8 +54,9 @@ work on the QN85C come from DEV-LAUNCH-R1..R9; this draft uses the order above.
 - **AC2** (TV-LAUNCH-R5): accepted and rejected content forms, table-driven.
 - **AC3** (TV-LAUNCH-R6, R7, R8, R9): not installed, offline, unpaired and nothing-works cases
   give the stated outcomes; the fake sees no launch request in the first two.
-- **AC4** (on device): Netflix, YouTube, MEGOGO and Sweet.tv each open on the QN85C within 10 s
-  after `tv_launch_app`; a Netflix title id opens that title.
+- **AC4** (on device): Netflix and YouTube each open on the QN85C within 10 s after
+  `tv_launch_app`; a Netflix title id opens that title. MEGOGO and Sweet.tv are checked in
+  F-TV-008 AC4, once their ids are known.
 
 ## Out of scope
 
@@ -83,4 +84,6 @@ work on the QN85C come from DEV-LAUNCH-R1..R9; this draft uses the order above.
 
 ## Changelog
 
+- 2026-12-20: AC4 limited to Netflix and YouTube. The MEGOGO and Sweet.tv ids come from F-TV-008,
+  which this feature does not depend on, so their launch is checked there.
 - 2026-12-20: created (draft).

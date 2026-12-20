@@ -50,7 +50,7 @@ inside MEGOGO and Sweet.tv, and with Ukrainian text, is DEV-TEXT-R1..R4.
 
 ## Verification
 
-- Automated: `./gradlew :tv-client:test --tests '*TextInput*'`
+- Automated: `./gradlew :tv-client:test --tests '*TextInput*' :mcp-server:test --tests '*TypeText*'`
 - On device: AC3.
 
 ## Plan
@@ -60,4 +60,5 @@ inside MEGOGO and Sweet.tv, and with Ukrainian text, is DEV-TEXT-R1..R4.
 
 ## Changelog
 
+- 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`.
 - 2026-12-20: created (draft).

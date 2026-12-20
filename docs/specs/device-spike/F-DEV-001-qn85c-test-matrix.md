@@ -47,7 +47,9 @@ User:
 Agent:
 
 - `./scripts/verify.sh` green, `./scripts/init.sh` shows `qn85c` reachable.
-- Writes `tools/device-spike/TvWs.java`, a single-file program that uses only the JDK
+- Writes `tools/device-spike/TvWs.java` and commits it with the results. It is a diagnostic
+  tool for later sessions, not product code: Gradle does not build it and the repo checks do not
+  scan it. It is a single-file program that uses only the JDK
   (`java.net.http.WebSocket`, `DatagramSocket`) and runs as
   `java tools/device-spike/TvWs.java --host <tv> <command>`. Commands:
   `pair`, `connect`, `keys <KEY>... [--gap-ms N]`, `launch <appId> <DEEP_LINK|NATIVE_LAUNCH>
@@ -55,8 +57,9 @@ Agent:
   - Client name `TV Agent` (base64 in the `name` query parameter).
   - TLS: accepts the TV's certificate only if its SHA-256 fingerprint equals the one recorded in
     `docs/device/qn85c.md` (passed with `--pin`); otherwise it aborts. No global trust change.
-  - Token: written to `~/.tv-agent/secrets/qn85c.token` (owner-only permissions) and read from
-    there; never printed or logged. It prints event names and non-secret fields only.
+  - Token: written to `~/.tv-agent/secrets/spike/qn85c.token` (owner-only permissions) and read
+    from there; never printed or logged. It prints event names and non-secret fields only.
+    F-TV-001 does not reuse this file; it pairs on its own and keeps its own token store.
 - Fallback for diagnosis only: the samsungtvws CLI (`samsungtv --host <tv> ...`) in a throw-away
   Python virtual environment outside the repository, to tell "the TV refuses" from "our client is
   wrong". Not product code.
@@ -111,7 +114,10 @@ setting change made by the agent.
   and waits for the user's "так" before running it. People may be watching.
 - Volume rows return to the starting level. The session ends with the TV in the state the user
   chooses (on-device-check skill, step 4).
-- The token is a secret: never printed, never committed, kept in `~/.tv-agent/secrets/`.
+- The token is a secret: never printed, never committed, kept in `~/.tv-agent/secrets/`. The
+  agent runs `TvWs`, which reads the file itself; the agent never opens it (agents are denied
+  that folder). If the permission check blocks running `TvWs`, ask the user instead of working
+  around it.
 - Read-only rows (`GET`) need no announcement.
 
 ## Recording
@@ -125,5 +131,7 @@ setting change made by the agent.
 
 ## Changelog
 
+- 2026-12-20: after the fresh-agent check: `TvWs.java` is committed as a diagnostic tool, and the
+  spike token lives in `secrets/spike/`, apart from the F-TV-001 token store.
 - 2026-12-20: created (draft). Browser id `3202010022079` and DIAL paths confirmed by read-only
   probes first (`docs/device/qn85c.md`).

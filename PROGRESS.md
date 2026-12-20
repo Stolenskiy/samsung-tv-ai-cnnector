@@ -17,8 +17,12 @@ Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff).
   3. Say when they are next to the QN85C for the spike.
 - Next:
   - If the user approved F-DEV-001 and is next to the TV: run the spike with the
-    `on-device-check` skill, starting from its "Agent prep" section (`tools/device-spike/TvWs.java`).
+    `on-device-check` skill. First do the "Agent" list under "Preconditions" in
+    `docs/specs/device-spike/F-DEV-001-qn85c-test-matrix.md`: write and commit
+    `tools/device-spike/TvWs.java`.
   - Otherwise: get F-TV-001 approved, then implement its automated part against the fake TV.
+    E1 features can be built before the spike; their on-device checks then wait in
+    `awaiting-device-check`.
   - Mark F-FND-005 `done` as soon as the user confirms AC4.
 - Open: F-FND-004 Q1 (should YAML and type errors in `config.yml` be reported by the tools?
   Today the server fails to start and `init.sh` shows the error).
@@ -32,7 +36,8 @@ Newest first, 3–6 lines per session.
 - E0 implemented and verified (F-FND-001..004 `done`, F-FND-005 waits for the Claude Desktop
   check). The spec review led to these fixes: one bad host no longer fails `tv_status`; a stray
   `./application.yml` can no longer break stdout; the spec text now matches the code.
-- Drafted F-DEV-001 (spike matrix) and F-TV-001..009 (E1). More read-only probes found that the
+- Drafted F-DEV-001 (spike matrix) and F-TV-001..009 (E1); added F-TV-010 (vision success
+  criteria 1 and 4) and ADR-0008 (test strategy as built) after the fresh-agent check. More read-only probes found that the
   QN85C browser id is `3202010022079` and that the DIAL `Application-URL` is `/ws/app/`.
 - Interview: Windows/macOS/Linux, Gradle + JDK 25 (installed Temurin 25.0.5.1 on the owner's Mac),
   three TVs found on the LAN (QN85C is the bedroom default), jar now and Docker later (stage 3),

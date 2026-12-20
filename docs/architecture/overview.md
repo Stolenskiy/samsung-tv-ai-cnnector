@@ -103,11 +103,11 @@ stdout belongs to the MCP protocol (C5). Logback writes to stderr and to
 `TV_AGENT_HOME/logs/`. The Spring banner is off. A test starts the real jar over stdio and fails
 if any non-protocol byte appears on stdout.
 
-## Testing without the TV (ADR-0005)
+## Testing without the TV (ADR-0008)
 
 - Unit and component tests run `tv-client` against `tv-fake` on ephemeral ports.
-- MCP integration tests start the server with its config pointing at `tv-fake` and call tools
-  through an MCP client over stdio.
+- MCP integration tests start the built jar with its config pointing at `tv-fake` and call tools
+  over stdio with a raw JSON-RPC client that fails on any non-protocol stdout line.
 - `repo-checks` keep the backlog, specs and tests consistent.
 - Behaviour that only the real TV can show is an on-device check: the agent prepares it, the user
   runs it, the result goes to `docs/device/qn85c.md` (skill `on-device-check`).
