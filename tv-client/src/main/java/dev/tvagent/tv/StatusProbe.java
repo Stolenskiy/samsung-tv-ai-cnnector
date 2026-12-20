@@ -51,7 +51,7 @@ public final class StatusProbe {
     private StatusResult attempt(final TvTarget target, final long start) {
         try {
             // Inside the try: a malformed host must give a result for this TV, not fail the call.
-            final URI uri = URI.create("http://" + hostForUri(target.host()) + ":" + target.restPort() + "/api/v2/");
+            final URI uri = URI.create("http://" + target.uriHost() + ":" + target.restPort() + "/api/v2/");
             final HttpRequest request = HttpRequest.newBuilder(uri).timeout(timeout).GET().build();
             final HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
@@ -130,9 +130,5 @@ public final class StatusProbe {
     private static String messageOf(final Exception e) {
         final Throwable root = e.getCause() != null && e.getMessage() == null ? e.getCause() : e;
         return root.getMessage() == null ? root.getClass().getSimpleName() : root.getMessage();
-    }
-
-    private static String hostForUri(final String host) {
-        return host.indexOf(':') >= 0 && !host.startsWith("[") ? "[" + host + "]" : host;
     }
 }
