@@ -116,12 +116,12 @@ explicit: a prompt must never appear by surprise while someone is watching.
   deadline is a code constant (`TvClientConfiguration`), not a requirement or a setting.
   Decided and approved by the user, 2026-12-21, specified in F-TV-003 (TV-REVOKE-R1..R3), the
   first channel tool; this feature stays `done`:
-  - A stored token does not get in within 5 s: the channel gate deletes the pairing and returns
-    `NOT_PAIRED`, with a hint that a prompt may be on the screen and that `tv_pair` pairs
-    again. The deadline stays 5 s.
-  - The TV refuses it explicitly (`ms.channel.unauthorized`, or a Close frame before
-    `ms.channel.connect`): the gate deletes the pairing too, and the result stays
-    `UNAUTHORIZED` with a hint naming `tv_pair`.
+  - The WebSocket opens but a stored token does not get in within 5 s: the channel gate deletes
+    the pairing and returns `NOT_PAIRED`, with a hint that a prompt may be on the screen and
+    that `tv_pair` pairs again. The deadline stays 5 s.
+  - The TV refuses it (`ms.channel.unauthorized`, or the connection closes before
+    `ms.channel.connect`, as R3 defines it): the gate deletes the pairing too, and the result
+    stays `UNAUTHORIZED` with a hint naming `tv_pair`.
   - `tv_pair` is unchanged: its refusals keep the stored pairing (AC2).
 
 ## Verification
@@ -139,6 +139,8 @@ explicit: a prompt must never appear by surprise while someone is watching.
 
 ## Changelog
 
+- 2026-12-21: Q6 decided and approved by the user; specified in F-TV-003 (TV-REVOKE-R1..R3).
+  No change to this feature's requirements.
 - 2026-12-21: AC6 repeated with the user at the QN85C (2026-12-20 23:57): prompt, Allow,
   `PAIRED`; the second `tv_pair` without `reset` connected silently. Q5 answered: a revoked token
   brings the prompt back (`docs/device/qn85c.md`, "AC6 repeated, and Q5"). Q6 added. No

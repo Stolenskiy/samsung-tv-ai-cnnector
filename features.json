@@ -109,7 +109,7 @@
         "on_device": "User accepts the pairing prompt on the QN85C once; a second connection opens without a prompt."
       },
       "passes": true,
-      "notes": "Kickoff fresh-agent check 2026-12-20: verification matches the spec (adds the tv_pair tests). 2026-12-20: implemented; automated verification green (AC1-AC5). 2026-12-20: AC6 confirmed by the user at the QN85C: prompt, Allow, PAIRED; second tv_pair without reset connected with the stored token, no prompt (docs/device/qn85c.md). 2026-12-20 23:57: AC6 repeated and confirmed by the user in session 2 (prompt, Allow; second tv_pair silent). 2026-12-21: spec Q5 answered: a token revoked in Device Connection Manager brings the prompt back; spec Q6 (how channel tools handle that) waits for the user's decision before F-TV-003."
+      "notes": "Kickoff fresh-agent check 2026-12-20: verification matches the spec (adds the tv_pair tests). 2026-12-20: implemented; automated verification green (AC1-AC5). 2026-12-20: AC6 confirmed by the user at the QN85C: prompt, Allow, PAIRED; second tv_pair without reset connected with the stored token, no prompt (docs/device/qn85c.md). 2026-12-20 23:57: AC6 repeated and confirmed by the user in session 2 (prompt, Allow; second tv_pair silent). 2026-12-21: spec Q5 answered: a token revoked in Device Connection Manager brings the prompt back; spec Q6 (how channel tools handle that) waits for the user's decision before F-TV-003. 2026-12-21: Q6 decided; F-TV-003 TV-REVOKE-R1..R3."
     },
     {
       "id": "F-TV-002",
