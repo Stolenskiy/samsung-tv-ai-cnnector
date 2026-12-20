@@ -104,6 +104,17 @@ explicit: a prompt must never appear by surprise while someone is watching.
   connection with that token show the prompt again? If it does, a channel tool could cause a
   prompt that nobody announced (Context). The code waits 5 s and closes; the user's AC6 session
   can check it by deleting "TV Agent" on the TV and calling `tv_pair` without `reset`. (device)
+  Answered 2026-12-21 (`docs/device/qn85c.md`, "AC6 repeated, and Q5"): yes, with Access
+  Notification read by the user as "Off" (read after AC6, before this step). With the revoked
+  token the TV showed the prompt again, and after Allow it sent a token in `ms.channel.connect`,
+  which replaced the stored one (R2). Inferred from the code, not observed: a channel tool that
+  runs after a revocation would show a prompt nobody announced, then return `TIMEOUT` after its
+  5 s connect deadline and close the connection. Whether the prompt stays on the screen was not
+  checked. See Q6.
+- Q6 (open, the user decides before F-TV-003 is implemented): how channel tools handle a stored
+  token that the TV has revoked. R8 covers only a missing token, so the Context goal (no surprise
+  prompt) is not met after a revocation. The 5 s connect deadline is a code constant
+  (`TvClientConfiguration`), not a requirement or a setting.
 
 ## Verification
 
@@ -120,6 +131,11 @@ explicit: a prompt must never appear by surprise while someone is watching.
 
 ## Changelog
 
+- 2026-12-21: AC6 repeated with the user at the QN85C (2026-12-20 23:57): prompt, Allow,
+  `PAIRED`; the second `tv_pair` without `reset` connected silently. Q5 answered: a revoked token
+  brings the prompt back (`docs/device/qn85c.md`, "AC6 repeated, and Q5"). Q6 added. No
+  requirement changes: handling a revocation in channel tools changes behaviour, so it waits for
+  the user's decision.
 - 2026-12-20: AC6 passed on the QN85C (`docs/device/qn85c.md`, "Pairing with `tv_pair`"):
   prompt, Allow, `PAIRED`; the second `tv_pair` without `reset` connected with the stored token
   and the user saw no prompt. Q4 answered. No change to requirements or the fake TV.

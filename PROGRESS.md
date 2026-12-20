@@ -2,26 +2,38 @@
 
 ## Current state
 
-Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff + F-TV-001).
+Rewritten by every session. Last update: 2026-12-21 (end of session 2, F-TV-001 device check).
 
-- Works: E0 is done (F-FND-001..005). F-TV-001 is implemented: tool `tv_pair`, `paired` in
-  `tv_status`, pairings in `TV_AGENT_HOME/secrets/tv-<id>.token` (owner-only), TV certificate pinned
-  per connection (trust on first use), `TvChannels` as the only gate to the remote channel. The
-  fake TV serves a JDK-only TLS WebSocket channel. `./scripts/verify.sh` is green with 85 tests.
-- Broken: nothing known.
-- Waiting for the user, at the QN85C: F-TV-001 AC6 (accept the "TV Agent" prompt once; a second
-  `tv_pair` must connect without a prompt), and the F-DEV-001 spike.
+- Works: E0 is done (F-FND-001..005). F-TV-001 is done: AC6 confirmed by the user at the QN85C
+  on 2026-12-20 and again in session 2. The QN85C is paired (`tv_status`: `paired: true`).
+  Pairings live in `TV_AGENT_HOME/secrets/tv-<id>.token`, which agents must not read.
+  `./scripts/verify.sh` is green with 92 tests.
+- Broken: no failing check. Two gaps found in session 2 (`docs/device/qn85c.md`, "AC6
+  repeated, and Q5"):
+  - A token revoked on the TV brings the prompt back (spec Q5). By the code, a channel tool would
+    then show an unannounced prompt and return `TIMEOUT` after 5 s (spec Q6, open).
+  - The server ignores `notifications/cancelled`, so a cancelled `tv_pair` holds the connection
+    for up to 30 s. Not tracked in any spec or feature yet.
+- Waiting for the user: spec Q6, how channel tools handle a revoked token (decide before
+  F-TV-003); whether to track the cancel gap; the F-DEV-001 spike at the QN85C.
 - Next:
-  - If the user is at the TV: F-TV-001 AC6 with the `on-device-check` skill. Announce the prompt
-    first. Run `tv_pair` through the jar or Claude Code with the real config. The token goes to
-    `~/.tv-agent/secrets/tv-qn85c.token`, which agents must not read. Spec Q5 (revoked token)
-    can be checked in the same visit. Then F-DEV-001.
-  - Otherwise: F-TV-002 (Wake-on-LAN), then F-TV-004. F-TV-003, 005, 006 and 007 wait until
-    F-TV-001 is `done`.
+  - If the user is at the TV: F-DEV-001 with the `on-device-check` skill. TV menus are in
+    Ukrainian: give menu paths in Ukrainian.
+  - Otherwise: F-TV-002 (Wake-on-LAN), then F-TV-004. F-TV-003, 005, 006 and 007 are unblocked
+    (F-TV-001 is `done`), but F-TV-003 needs the user's revoked-token decision first.
 
 ## Session log
 
 Newest first, 3–6 lines per session.
+
+### 2026-12-20/21, session 2 (F-TV-001 AC6 repeat, Q5)
+
+- No usable pairing was stored at 23:48 (cause unknown), so AC6 ran again at the QN85C: 1st
+  `tv_pair` `TIMEOUT` (the user said they missed it), 2nd prompt + Allow, 3rd silent.
+- Q5: after the user deleted "TV Agent" on the TV, `tv_pair` with the old token showed the prompt
+  again and stored the token sent after Allow. Access Notification read as "Вимк."; Q6 added.
+- A `tv_pair` cancelled in Claude Code ran on for 30 s on the server (no cancel handler).
+- Docs only: device log, F-TV-001 spec, `features.json` notes (F-TV-001, F-TV-003).
 
 ### 2026-12-20, session 1 (continued: F-FND-004 Q1, F-TV-001)
 

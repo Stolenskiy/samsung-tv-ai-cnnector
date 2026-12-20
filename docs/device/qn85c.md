@@ -86,6 +86,45 @@ Method: the built `tv-agent.jar` over stdio, `tv_pair` for `qn85c`, port 8002, c
 - Not covered: Deny, timeout, and port 8001 (DEV-PAIR-R3, R4). The spike tool `TvWs` was not
   used, so the matrix rows stay open.
 
+## AC6 repeated, and Q5: a revoked token (2026-12-20/21, with the user at the TV)
+
+Method: `tv_status` and `tv_pair` through Claude Code (the `tv-agent` MCP server, built jar), TV
+`qn85c`, port 8002. Times and durations come from the server log. Firmware: not read. The TV menus
+are in Ukrainian. Before: `tv_status` reported `paired: false`, so no usable pairing was stored
+(no file, or one without a token or fingerprint). The log shows that the pairing from the section
+above was usable at 23:40, when the second `tv_pair` used it. Why it was not usable by 23:48 is
+unknown; no repository code deletes it. Nobody checked whether the TV still listed "TV Agent"
+from 23:39 during steps 2a and 2b. The Access Notification setting was read only in step 4, after
+steps 2 and 3.
+
+| Step | Time | Call | Tool result | What the user saw or did |
+|---|---|---|---|---|
+| 1 | 23:48 | `tv_status` | reachable, `powerState: on`, `paired: false` | |
+| 2a | 23:49 | `tv_pair` (no token stored) | `TIMEOUT` after 30.1 s, nothing stored | The user said they missed it |
+| 2b | 23:57 | `tv_pair` (no token stored) | `PAIRED` after 8.9 s, token stored | A prompt from "TV Agent"; pressed Allow ("Дозволити") |
+| 3 | 23:57 | `tv_pair`, no `reset` | `PAIRED` after 1.4 s: the TV accepted the stored token | No prompt, nothing changed |
+| 4 | before 00:16 | none | | In Device Connection Manager deleted "TV Agent"; read "Сповіщення щодо доступу" (Access Notification) as "Вимк." (Off) |
+| 5a | 00:16:58 | `tv_pair`, no `reset`, revoked token stored | Claude Code cancelled the call after 10 s; the server ignored the cancel and returned `TIMEOUT` after 30 s; nothing stored | Not confirmed. The user's "declined by accident" came with the cancel of the Claude Code call, so most likely it was that call and not a Deny on the TV (not confirmed). Not evidence for DEV-PAIR-R3 |
+| 5b | 00:17:54 | `tv_pair`, no `reset`, revoked token stored | `PAIRED` after 4.1 s; the TV sent a token in `ms.channel.connect`, which replaced the stored one | A prompt; accepted |
+| 6 | 00:18 | `tv_status` | `paired: true` | |
+
+- AC6 holds again: a connection without a token shows the prompt, and the stored token connects
+  without one.
+- F-TV-001 Q5: after "TV Agent" is deleted in Device Connection Manager, the old token does not
+  get in silently and is not refused either. The TV shows the prompt again and, after Allow,
+  sends a token. Whether its value differs from the old one cannot be seen (TV-TOKEN-R2).
+  Observed with Access Notification read as Off.
+- Inferred from step 5b and the code, not observed: a channel tool that connects after such a
+  revocation would show a prompt nobody announced. With the 5 s connect deadline it would then
+  return `TIMEOUT` and close the connection. Whether the prompt stays on the screen after the
+  close was not checked.
+- Prompts appeared in steps 2b and 5b although the user read Access Notification as Off. Which
+  setting that Ukrainian label maps to was not checked.
+- Cancelling: the server logs `No handler registered for notification method:
+  notifications/cancelled` and waits out the full pairing timeout. A cancelled `tv_pair` keeps the
+  connection open for up to 30 s. Whether a prompt it caused stays on screen that long was not
+  checked.
+
 ## Open questions for the E2 spike
 
 Pairing deny and port 8001 (prompt and token reuse: see the pairing section above), Wake-on-LAN over Wi-Fi from standby, each launch-ladder step for Netflix
