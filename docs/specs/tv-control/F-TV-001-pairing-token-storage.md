@@ -111,10 +111,18 @@ explicit: a prompt must never appear by surprise while someone is watching.
   runs after a revocation would show a prompt nobody announced, then return `TIMEOUT` after its
   5 s connect deadline and close the connection. Whether the prompt stays on the screen was not
   checked. See Q6.
-- Q6 (open, the user decides before F-TV-003 is implemented): how channel tools handle a stored
-  token that the TV has revoked. R8 covers only a missing token, so the Context goal (no surprise
-  prompt) is not met after a revocation. The 5 s connect deadline is a code constant
-  (`TvClientConfiguration`), not a requirement or a setting.
+- Q6: how channel tools handle a stored token that the TV has revoked. R8 covers only a missing
+  token, so the Context goal (no surprise prompt) is not met after a revocation. The 5 s connect
+  deadline is a code constant (`TvClientConfiguration`), not a requirement or a setting.
+  Decided and approved by the user, 2026-12-21, specified in F-TV-003 (TV-REVOKE-R1..R3), the
+  first channel tool; this feature stays `done`:
+  - A stored token does not get in within 5 s: the channel gate deletes the pairing and returns
+    `NOT_PAIRED`, with a hint that a prompt may be on the screen and that `tv_pair` pairs
+    again. The deadline stays 5 s.
+  - The TV refuses it explicitly (`ms.channel.unauthorized`, or a Close frame before
+    `ms.channel.connect`): the gate deletes the pairing too, and the result stays
+    `UNAUTHORIZED` with a hint naming `tv_pair`.
+  - `tv_pair` is unchanged: its refusals keep the stored pairing (AC2).
 
 ## Verification
 

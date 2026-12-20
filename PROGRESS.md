@@ -11,12 +11,12 @@ Rewritten by every session. Last update: 2026-12-21 (end of session 2, F-TV-001 
 - Broken: no failing check. Two gaps found in session 2 (`docs/device/qn85c.md`, "AC6
   repeated, and Q5"):
   - A token revoked on the TV brings the prompt back (spec Q5). By the code, a channel tool would
-    then show an unannounced prompt and return `TIMEOUT` after 5 s. The user decided (F-TV-001
-    Q6): delete the pairing and return `NOT_PAIRED`; the requirement goes into F-TV-003.
+    then show an unannounced prompt and return `TIMEOUT` after 5 s. Fix approved for F-TV-003
+    (TV-REVOKE-R1..R3, 2026-12-21): the channel gate deletes a pairing that the TV does not let
+    in within 5 s (`NOT_PAIRED`) or refuses explicitly (`UNAUTHORIZED`).
   - The server ignores `notifications/cancelled`, so a cancelled `tv_pair` holds the connection
     for up to 30 s. Tracked as F-TV-011 (planned, after F-TV-010).
 - Waiting for the user:
-  - approval of the revoked-pairing requirement in the F-TV-003 spec;
   - deleting the leftover `~/.tv-agent/secrets/qn85c.token` (agents must not touch `secrets/`);
   - the F-DEV-001 spike at the QN85C;
   - at the next visit: the Access Notification item, whether a prompt goes away when the
@@ -25,7 +25,7 @@ Rewritten by every session. Last update: 2026-12-21 (end of session 2, F-TV-001 
   - If the user is at the TV: F-DEV-001 with the `on-device-check` skill. TV menus are in
     Ukrainian: give menu paths in Ukrainian.
   - Otherwise: F-TV-002 (Wake-on-LAN), then F-TV-004. F-TV-003, 005, 006 and 007 are unblocked
-    (F-TV-001 is `done`); F-TV-003 starts once the user approves its new requirement.
+    (F-TV-001 is `done`); F-TV-003 includes the approved TV-REVOKE-R1..R3.
 
 ## Session log
 
