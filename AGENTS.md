@@ -54,7 +54,7 @@ JDK 25 is required. Config for real TVs: `~/.tv-agent/config.yml` (example in `R
 - Put requirement IDs in test names or `@DisplayName`, and `// Implements: <ID>` at the method
   that implements a requirement, so `grep <ID>` finds spec, code and tests.
 - When reality differs from the spec, fix the spec and add a changelog line saying why.
-- `features.json`: change only `status`, `passes`, `notes`; add entries with a reason in `notes`;
+- `features.json`: change only `status`, `spec`, `passes`, `notes`; add entries with a reason in `notes`;
   never delete entries or rewrite another feature's scope. `passes` becomes true only after the
   automated checks pass and, if `on_device` is set, after the user confirmed it in this session.
 - Decisions live in `docs/decisions/` (ADRs). Do not re-argue them; with new evidence write a new

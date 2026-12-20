@@ -1,7 +1,7 @@
 # F-FND-001: Gradle multi-module build, init/verify scripts and agent guardrails
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E0-foundation · Depends on: none
 - Parent docs: `docs/product/vision.md` (C5, C7), ADR-0001, ADR-0002, ADR-0005
 
@@ -78,4 +78,5 @@ already continuing because of a Stop hook; shell-form hooks run in Git Bash on W
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

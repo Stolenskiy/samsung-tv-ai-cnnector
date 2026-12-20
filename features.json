@@ -6,7 +6,7 @@
       "title": "Gradle multi-module build, init/verify scripts and agent guardrails",
       "epic": "E0-foundation",
       "spec": "docs/specs/foundation/F-FND-001-build-and-scripts.md",
-      "status": "spec-draft",
+      "status": "spec-approved",
       "depends_on": [],
       "verification": {
         "automated": "./scripts/verify.sh (Windows: .\\scripts\\verify.ps1)",
@@ -20,7 +20,7 @@
       "title": "Fake TV for tests (REST device info and app status)",
       "epic": "E0-foundation",
       "spec": "docs/specs/foundation/F-FND-002-fake-tv.md",
-      "status": "spec-draft",
+      "status": "spec-approved",
       "depends_on": [
         "F-FND-001"
       ],
@@ -36,7 +36,7 @@
       "title": "Repo checks: backlog schema, spec links, requirement IDs",
       "epic": "E0-foundation",
       "spec": "docs/specs/foundation/F-FND-003-repo-checks.md",
-      "status": "spec-draft",
+      "status": "spec-approved",
       "depends_on": [
         "F-FND-001"
       ],
@@ -52,7 +52,7 @@
       "title": "stdio MCP server skeleton with tv_status for several TVs",
       "epic": "E0-foundation",
       "spec": "docs/specs/foundation/F-FND-004-mcp-server-tv-status.md",
-      "status": "spec-draft",
+      "status": "spec-approved",
       "depends_on": [
         "F-FND-002"
       ],
@@ -68,7 +68,7 @@
       "title": "Register the server in Claude Desktop",
       "epic": "E0-foundation",
       "spec": "docs/specs/foundation/F-FND-005-claude-desktop-registration.md",
-      "status": "spec-draft",
+      "status": "spec-approved",
       "depends_on": [
         "F-FND-004"
       ],
@@ -83,8 +83,8 @@
       "id": "F-DEV-001",
       "title": "QN85C on-device test matrix (spike)",
       "epic": "E2-device-spike",
-      "spec": "docs/specs/device-spike/F-DEV-001-qn85c-test-matrix.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-FND-004"
       ],
@@ -99,8 +99,8 @@
       "id": "F-TV-001",
       "title": "Pairing and per-TV token storage",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-001-pairing-token-storage.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-FND-004"
       ],
@@ -115,8 +115,8 @@
       "id": "F-TV-002",
       "title": "Power on with Wake-on-LAN",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-002-power-on-wol.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-FND-004"
       ],
@@ -131,8 +131,8 @@
       "id": "F-TV-004",
       "title": "App aliases and running check",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-004-app-aliases-status.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-FND-004"
       ],
@@ -147,8 +147,8 @@
       "id": "F-TV-005",
       "title": "Launch an app by alias with the verified ladder",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-005-launch-app-ladder.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-TV-001",
         "F-TV-004"
@@ -164,8 +164,8 @@
       "id": "F-TV-003",
       "title": "Remote keys and power off",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-003-remote-keys-power-off.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-TV-001"
       ],
@@ -180,8 +180,8 @@
       "id": "F-TV-007",
       "title": "Type text into the on-screen keyboard",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-007-type-text.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-TV-001"
       ],
@@ -196,8 +196,8 @@
       "id": "F-TV-006",
       "title": "Open a URL in the TV browser",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-006-open-url-browser.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-TV-001",
         "F-DEV-001"
@@ -213,8 +213,8 @@
       "id": "F-TV-008",
       "title": "Discover the MEGOGO and Sweet.tv app IDs",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-008-discover-app-ids.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-TV-004"
       ],
@@ -229,8 +229,8 @@
       "id": "F-TV-009",
       "title": "Discover Samsung TVs on the LAN (SSDP)",
       "epic": "E1-tv-control",
-      "spec": "docs/specs/tv-control/F-TV-009-tv-discovery.md",
-      "status": "spec-draft",
+      "spec": null,
+      "status": "planned",
       "depends_on": [
         "F-FND-004"
       ],

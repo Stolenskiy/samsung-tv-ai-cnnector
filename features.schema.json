@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "features.schema.json",
   "title": "TV Agent feature backlog",
-  "description": "Order of entries is priority order (dependency first, then value to the user). Agents may change status, passes and notes, and add entries; they never delete entries.",
+  "description": "Order of entries is priority order (dependency first, then value to the user). Agents may change status, spec, passes and notes, and add entries; they never delete entries.",
   "type": "object",
   "required": ["features"],
   "additionalProperties": false,

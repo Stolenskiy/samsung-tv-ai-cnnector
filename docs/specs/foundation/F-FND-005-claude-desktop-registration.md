@@ -1,7 +1,7 @@
 # F-FND-005: Register the server in Claude Desktop
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E0-foundation · Depends on: F-FND-004
 - Parent docs: `docs/product/vision.md` (stage 1, C7), ADR-0003, ADR-0007
 
@@ -64,4 +64,5 @@ before the user touches Claude Desktop.
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

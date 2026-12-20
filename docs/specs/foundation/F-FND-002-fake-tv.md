@@ -1,7 +1,7 @@
 # F-FND-002: Fake TV for tests (REST device info and app status)
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E0-foundation · Depends on: F-FND-001
 - Parent docs: ADR-0005, `docs/device/qn85c.md` (measured response shapes)
 
@@ -68,4 +68,5 @@ Response shapes are taken from the QN85C on 2026-12-20 (`GET /api/v2/`,
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).
