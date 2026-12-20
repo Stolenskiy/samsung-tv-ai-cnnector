@@ -1,7 +1,7 @@
 # F-DEV-001: QN85C on-device test matrix (spike)
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E2-device-spike · Depends on: F-FND-004
 - Feeds: F-TV-001 (pairing), F-TV-002 (power on), F-TV-003 (keys, power off), F-TV-004 (app
   status), F-TV-005 (launch ladder), F-TV-006 (browser), F-TV-007 (text), F-TV-008 (app ids)
@@ -131,6 +131,7 @@ setting change made by the agent.
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: after the fresh-agent check: `TvWs.java` is committed as a diagnostic tool, and the
   spike token lives in `secrets/spike/`, apart from the F-TV-001 token store.
 - 2026-12-20: created (draft). Browser id `3202010022079` and DIAL paths confirmed by read-only

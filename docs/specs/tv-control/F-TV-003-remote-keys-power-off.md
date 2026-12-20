@@ -1,7 +1,7 @@
 # F-TV-003: Remote keys and power off
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-TV-001
 - Parent docs: `docs/product/vision.md` (S4, S5; C8)
 
@@ -70,4 +70,5 @@ Keys go over the paired channel (F-TV-001) as `ms.remote.control` with
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

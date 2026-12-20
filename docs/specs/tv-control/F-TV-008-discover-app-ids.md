@@ -1,7 +1,7 @@
 # F-TV-008: Discover the MEGOGO and Sweet.tv app IDs
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-TV-004
 - Parent docs: `docs/product/vision.md` (S1; C6), `docs/device/qn85c.md`
 
@@ -58,5 +58,6 @@ read by the user, and checking candidate ids with the read-only status request.
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`; AC4 launches by alias (moved here from F-TV-005 AC4).
 - 2026-12-20: created (draft).

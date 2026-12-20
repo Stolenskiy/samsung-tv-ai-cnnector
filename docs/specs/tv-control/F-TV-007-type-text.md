@@ -1,7 +1,7 @@
 # F-TV-007: Type text into the on-screen keyboard
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-TV-001
 - Parent docs: `docs/product/vision.md` (S1, S5; C8)
 
@@ -60,5 +60,6 @@ inside MEGOGO and Sweet.tv, and with Ukrainian text, is DEV-TEXT-R1..R4.
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`.
 - 2026-12-20: created (draft).

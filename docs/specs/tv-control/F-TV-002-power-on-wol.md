@@ -1,7 +1,7 @@
 # F-TV-002: Power on with Wake-on-LAN
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-FND-004
 - Parent docs: `docs/product/vision.md` (S5, S7; C7), ADR-0006, ADR-0007
 
@@ -65,4 +65,5 @@ network on macOS and Windows (ADR-0007), so this feature targets the jar.
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

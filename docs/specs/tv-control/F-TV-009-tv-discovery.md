@@ -1,7 +1,7 @@
 # F-TV-009: Discover Samsung TVs on the LAN (SSDP)
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-FND-004
 - Parent docs: `docs/product/vision.md` (S7, S9; C4, C7), ADR-0006
 
@@ -59,5 +59,6 @@ community integrations, for `urn:samsung.com:device:RemoteControlReceiver:1` (hy
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`.
 - 2026-12-20: created (draft).

@@ -1,7 +1,7 @@
 # F-TV-005: Launch an app by alias with the verified ladder
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-TV-001, F-TV-004
 - Parent docs: `docs/product/vision.md` (S1, S5), `docs/research/2026-12-tv-voice-agent-research.md`
   (plan step 4), `docs/device/qn85c.md`
@@ -84,6 +84,7 @@ work on the QN85C come from DEV-LAUNCH-R1..R9; this draft uses the order above.
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: AC4 limited to Netflix and YouTube. The MEGOGO and Sweet.tv ids come from F-TV-008,
   which this feature does not depend on, so their launch is checked there.
 - 2026-12-20: created (draft).

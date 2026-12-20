@@ -1,7 +1,7 @@
 # F-TV-004: App aliases and running check
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-FND-004
 - Parent docs: `docs/product/vision.md` (S1, S5, S7), `docs/device/qn85c.md`
 
@@ -70,4 +70,5 @@ marks the app on screen (one app visible at a time observed on 2026-12-20; DEV-L
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

@@ -1,7 +1,7 @@
 # F-TV-001: Pairing and per-TV token storage
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-FND-004
 - Parent docs: `docs/product/vision.md` (S5, S7; C3, C4), ADR-0006,
   `docs/architecture/overview.md` (TLS note)
@@ -78,11 +78,9 @@ explicit: a prompt must never appear by surprise while someone is watching.
 
 - Q1: Does the QN85C accept the remote channel on plain `ws://:8001` too? (on-device check
   DEV-PAIR-R4; the spec assumes 8002 only)
-- Q2: The fake TV needs a TLS WebSocket server. The JDK has a WebSocket client but no server;
-  either a small RFC 6455 server on `SSLServerSocket` in `tv-fake` (JDK only, test certificate
-  made with `keytool` at test start) or a test-scoped library. Proposed: JDK only, which keeps
-  FND-FAKE-R6 unchanged; a library changes FND-FAKE-R6 and is allowed by ADR-0008 item 1. (user,
-  at approval)
+- Q2 (decided by the user, 2026-12-20): the fake TV's TLS WebSocket server is JDK only. It is a
+  small RFC 6455 server on `SSLServerSocket` in `tv-fake`, with a test certificate made with
+  `keytool` at test start. No new dependency; FND-FAKE-R6 is unchanged.
 - Q4: After the spike, the TV may already know the client name `TV Agent`. With "Access
   Notification: First Time Only" it may then grant a token without a prompt. AC6 records
   whatever happens (DEV-PAIR-R2 shows the behaviour first).
@@ -105,6 +103,7 @@ explicit: a prompt must never appear by surprise while someone is watching.
 
 ## Changelog
 
+- 2026-12-20: approved by the user; Q2 decided: JDK-only WebSocket server in the fake.
 - 2026-12-20: Q2 now names FND-FAKE-R6 and ADR-0008; added Q4, because the spike token is kept
   apart (F-DEV-001) and the TV may remember the client name.
 - 2026-12-20: created (draft).

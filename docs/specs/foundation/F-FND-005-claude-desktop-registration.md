@@ -37,8 +37,9 @@ before the user touches Claude Desktop.
   a different working directory both succeed and print the `tv_status` result and the startup
   time.
 - **AC3** (R4): README contains the steps.
-- **AC4** (on device): the user restarts Claude Desktop, sees `tv-agent` with `tv_status`, asks
-  "Який статус телевізора?" and gets the QN85C model and reachability.
+- **AC4** (on device): in Claude Desktop (after a restart) or in Claude Code (`claude mcp add`,
+  new session), the user sees `tv-agent` with `tv_status`, asks for the TV status and gets the
+  QN85C model and reachability. Passed in Claude Code CLI on 2026-12-20.
 
 ## Out of scope
 
@@ -53,7 +54,8 @@ before the user touches Claude Desktop.
 ## Verification
 
 - Automated: `./scripts/init.sh`
-- On device: AC4, recorded in `PROGRESS.md` (Claude Desktop behaviour, not a TV fact).
+- On device: AC4, recorded in `PROGRESS.md` and this changelog (client behaviour, not a TV
+  fact).
 
 ## Plan
 
@@ -64,6 +66,7 @@ before the user touches Claude Desktop.
 
 ## Changelog
 
+- 2026-12-20: the user decided that a check in Claude Code CLI is enough for AC4 in stage 1 (approved-by: user). The CLI check above passed, so the feature is done. The Claude Desktop steps stay in the README.
 - 2026-12-20: confirmed by the user in Claude Code CLI v2.1.353, registered with `claude mcp add` at local scope. Asked "Який стан телевізора в спальні?", Claude called `tv_status` and answered: QN85C 65" (`TQ65QN85CATXXC`), default TV, power on, Wi-Fi, 49 ms, Tizen API 2.0.25, token auth supported. This proves the server works with a real Claude client. AC4 (Claude Desktop) stays open.
 - 2026-12-20: implemented; AC1-AC3 verified (snippet parses and its paths exist; smoke passes from another working directory). AC4 waits for the user.
 - 2026-12-20: approved by the user.

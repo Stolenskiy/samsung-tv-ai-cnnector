@@ -1,7 +1,7 @@
 # F-TV-006: Open a URL in the TV browser
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-TV-001, F-DEV-001
 - Parent docs: `docs/product/vision.md` (S3; C6)
 
@@ -54,5 +54,6 @@ video in the TV browser is not expected to work (hypothesis).
 
 ## Changelog
 
+- 2026-12-20: approved by the user.
 - 2026-12-20: verification also runs the MCP tool's tests in `mcp-server`.
 - 2026-12-20: created (draft).
