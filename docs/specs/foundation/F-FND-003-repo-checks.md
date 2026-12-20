@@ -1,7 +1,7 @@
 # F-FND-003: Repo checks: backlog schema, spec links, requirement IDs
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E0-foundation · Depends on: F-FND-001
 - Parent docs: ADR-0005, `AGENTS.md` (working rules), skill `write-spec`
 
@@ -54,11 +54,15 @@ checks run on every OS, so they are JUnit tests in the `repo-checks` module, par
 
 ## Plan
 
-1. Repository root passed to tests as a system property by Gradle; fixture repositories under
-   `repo-checks/src/test/resources/fixtures/`.
+1. Repository root passed to tests as a system property by Gradle; the fixture repository is
+   built by the test in a temporary directory, with fake IDs assembled from parts.
 2. Schema validation with `com.networknt:json-schema-validator` (test scope).
 3. Structural checks R2–R5, requirement-ID scan R6–R8, collected violations R9.
 
 ## Changelog
 
+- 2026-12-20: plan step 1 changed: fixtures are built in a temporary directory instead of
+  `src/test/resources/fixtures/`, because R6 scans all of `*/src/test/**` and would report the
+  fixture's deliberately undefined IDs. No requirement changed.
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).
