@@ -1,6 +1,6 @@
 # ADR-0003: Spring AI MCP server starter, stdio first
 
-- Status: proposed
+- Status: accepted (user reviewed the architecture, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: agent (kickoff default: Spring, the owner's stack)
 

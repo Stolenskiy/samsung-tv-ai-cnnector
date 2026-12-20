@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "features.schema.json",
+  "title": "TV Agent feature backlog",
+  "description": "Order of entries is priority order (dependency first, then value to the user). Agents may change status, passes and notes, and add entries; they never delete entries.",
+  "type": "object",
+  "required": ["features"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/feature" }
+    }
+  },
+  "$defs": {
+    "feature": {
+      "type": "object",
+      "required": ["id", "title", "epic", "spec", "status", "depends_on", "verification", "passes", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^F-[A-Z]{2,4}-[0-9]{3}$" },
+        "title": { "type": "string", "minLength": 3 },
+        "epic": { "type": "string", "pattern": "^E[0-9]+-[a-z0-9-]+$" },
+        "spec": {
+          "description": "Repository-relative path of the spec file; null only while status is planned or blocked.",
+          "type": ["string", "null"],
+          "pattern": "^docs/specs/[a-z0-9-]+/F-[A-Z]{2,4}-[0-9]{3}-[a-z0-9-]+\\.md$"
+        },
+        "status": {
+          "enum": ["planned", "spec-draft", "spec-approved", "in-progress", "awaiting-device-check", "done", "blocked"]
+        },
+        "depends_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^F-[A-Z]{2,4}-[0-9]{3}$" }
+        },
+        "verification": {
+          "type": "object",
+          "required": ["automated", "on_device"],
+          "additionalProperties": false,
+          "properties": {
+            "automated": { "type": ["string", "null"], "minLength": 1 },
+            "on_device": { "type": ["string", "null"], "minLength": 1 }
+          }
+        },
+        "passes": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

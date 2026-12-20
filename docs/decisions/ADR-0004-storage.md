@@ -1,6 +1,6 @@
 # ADR-0004: SQLite file database for memory and logs
 
-- Status: proposed
+- Status: accepted (user reviewed the architecture, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: agent (kickoff default: embedded file database, nothing extra running)
 

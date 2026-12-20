@@ -1,6 +1,6 @@
 # Vision: TV Agent
 
-Status: draft, awaiting user review (2026-12-20).
+Status: approved-by: user, 2026-12-20.
 This document supersedes `kickoff-prompt.md` as the statement of intent. Changes to it need user
 approval and a changelog line.
 
@@ -26,17 +26,20 @@ The "brain" is the official Claude app: Claude Desktop now, the Claude mobile ap
 later. Claude calls tools of our MCP server, which runs on the user's PC (Windows, macOS or Linux)
 and talks to the TVs over the home network through the Samsung local API (REST, WebSocket, DIAL,
 Wake-on-LAN). The server also keeps the user's preferences, standing instructions and a log of
-requests, and looks titles up in TMDB. Nothing runs on the TVs.
+requests. Claude finds where a title is available with its own web search; a TMDB catalog is a
+later, optional addition (deferred by the user on 2026-12-20). Nothing runs on the TVs.
 
 ## Household inventory (measured 2026-12-20, details in `docs/device/`)
 
 | Id (config) | TV | Year | Notes |
 |---|---|---|---|
-| `qn85c` | Samsung QN85C 65" Neo QLED | 2023 | Primary target of v1; all on-device checks start here |
+| `qn85c` | Samsung QN85C 65" Neo QLED | 2023 | Bedroom; the default TV; primary target of v1, all on-device checks start here |
 | `neo-qled-55` | Samsung QN1EF 55" Neo QLED | 2025 | Second TV, supported through the same API |
 | `crystal-55` | Samsung DU7100 55" Crystal UHD | 2024 | Third TV, supported through the same API |
 
-All three answer the local REST API and report token authentication support.
+All three answer the local REST API and report token authentication support. Rooms of the other
+two TVs are not assigned yet; they are addressed by id or name. MEGOGO and Sweet.tv are installed
+on the QN85C (user, 2026-12-20).
 
 ## Voice scenarios
 
@@ -56,7 +59,8 @@ All three answer the local REST API and report token authentication support.
 
 - Audio language order: Ukrainian dubbing, then original audio with Ukrainian subtitles, then
   original audio with English subtitles.
-- Never offer Russian audio or Russian subtitles.
+- No content in Russian at all: no Russian audio, no Russian subtitles, no Russian-language
+  versions or sources.
 - Subscriptions: Netflix, MEGOGO, Sweet.tv, YouTube Premium; region UA. These are user settings,
   not product constants.
 
@@ -102,8 +106,9 @@ The memory epic (E4) stores these as editable standing instructions; this sectio
 
 Stage 1 is successful when, from Claude Desktop on the owner's PC:
 1. "Turn on the TV and open Netflix" works on the QN85C within 15 s in 9 of 10 attempts.
-2. "Where can I watch <film>?" names the UA subscriptions that have it (via TMDB/JustWatch where
-   covered, Claude's web search otherwise) with TMDB and JustWatch attribution.
+2. "Where can I watch <film>?" names which of the user's subscriptions have it in the UA region,
+   found with Claude's web search (TMDB/JustWatch data only if the deferred TMDB features are
+   approved later, then with attribution).
 3. A Netflix title opens by its ID; MEGOGO and Sweet.tv open with the title typed into their search.
 4. Each of S5 and S7 works on all three TVs.
 5. Every tool call is in the request log; a preference saved in one session is used in the next.
@@ -117,5 +122,7 @@ documented Docker command and controls their TV from Claude.
 
 ## Changelog
 
+- 2026-12-20: approved by the user with changes: TMDB deferred, QN85C is the bedroom default TV,
+  no Russian-language content at all, MEGOGO and Sweet.tv are installed on the QN85C.
 - 2026-12-20: first draft from the kickoff prompt, the research report and the kickoff interview
   (added: three TVs and S7, stage 3 Docker distribution, C7 cross-platform, content language rules).

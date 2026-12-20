@@ -1,0 +1,621 @@
+{
+  "$schema": "./features.schema.json",
+  "features": [
+    {
+      "id": "F-FND-001",
+      "title": "Gradle multi-module build, init/verify scripts and agent guardrails",
+      "epic": "E0-foundation",
+      "spec": "docs/specs/foundation/F-FND-001-build-and-scripts.md",
+      "status": "spec-draft",
+      "depends_on": [],
+      "verification": {
+        "automated": "./scripts/verify.sh (Windows: .\\scripts\\verify.ps1)",
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-FND-002",
+      "title": "Fake TV for tests (REST device info and app status)",
+      "epic": "E0-foundation",
+      "spec": "docs/specs/foundation/F-FND-002-fake-tv.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-001"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-fake:test",
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "WebSocket part of the fake is added by F-TV-001."
+    },
+    {
+      "id": "F-FND-003",
+      "title": "Repo checks: backlog schema, spec links, requirement IDs",
+      "epic": "E0-foundation",
+      "spec": "docs/specs/foundation/F-FND-003-repo-checks.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-001"
+      ],
+      "verification": {
+        "automated": "./gradlew :repo-checks:test",
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-FND-004",
+      "title": "stdio MCP server skeleton with tv_status for several TVs",
+      "epic": "E0-foundation",
+      "spec": "docs/specs/foundation/F-FND-004-mcp-server-tv-status.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-002"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test :mcp-server:test",
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Multi-TV config added after the kickoff interview (three TVs in the house). Live smoke check against the real TVs is read-only and run by the agent."
+    },
+    {
+      "id": "F-FND-005",
+      "title": "Register the server in Claude Desktop",
+      "epic": "E0-foundation",
+      "spec": "docs/specs/foundation/F-FND-005-claude-desktop-registration.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": "./scripts/init.sh",
+        "on_device": "User restarts Claude Desktop, sees the tv-agent server with the tv_status tool, asks for the TV status and gets the QN85C model and reachability."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-DEV-001",
+      "title": "QN85C on-device test matrix (spike)",
+      "epic": "E2-device-spike",
+      "spec": "docs/specs/device-spike/F-DEV-001-qn85c-test-matrix.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": "User is next to the TV and confirms each matrix row; results recorded in docs/device/qn85c.md."
+      },
+      "passes": false,
+      "notes": "Run early: E1 assumptions (ladder steps, browser id, text input, WoL over Wi-Fi) depend on it."
+    },
+    {
+      "id": "F-TV-001",
+      "title": "Pairing and per-TV token storage",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-001-pairing-token-storage.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*Pairing*' --tests '*TokenStore*'",
+        "on_device": "User accepts the pairing prompt on the QN85C once; a second connection opens without a prompt."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-002",
+      "title": "Power on with Wake-on-LAN",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-002-power-on-wol.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*WakeOnLan*' :mcp-server:test --tests '*PowerOn*'",
+        "on_device": "From standby, the QN85C turns on within 15 s after tv_power_on."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-004",
+      "title": "App aliases and running check",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-004-app-aliases-status.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*AppStatus*' :mcp-server:test --tests '*AppStatus*'",
+        "on_device": "With Netflix on screen, tv_app_status reports it running (and visible if the E2 spike confirms the visible flag)."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-005",
+      "title": "Launch an app by alias with the verified ladder",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-005-launch-app-ladder.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-TV-001",
+        "F-TV-004"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*LaunchLadder*' :mcp-server:test --tests '*LaunchApp*'",
+        "on_device": "Netflix, YouTube, MEGOGO and Sweet.tv each open on the QN85C within 10 s after tv_launch_app."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-003",
+      "title": "Remote keys and power off",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-003-remote-keys-power-off.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-TV-001"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*RemoteKey*' :mcp-server:test --tests '*SendKeys*'",
+        "on_device": "KEY_HOME shows the home bar; tv_power_off turns the QN85C off."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-007",
+      "title": "Type text into the on-screen keyboard",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-007-type-text.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-TV-001"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*TextInput*'",
+        "on_device": "Text in Ukrainian and English appears in the YouTube search field."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-006",
+      "title": "Open a URL in the TV browser",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-006-open-url-browser.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-TV-001",
+        "F-DEV-001"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*Browser*'",
+        "on_device": "The TV browser opens the requested page."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-008",
+      "title": "Discover the MEGOGO and Sweet.tv app IDs",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-008-discover-app-ids.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-TV-004"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*AppIdProbe*'",
+        "on_device": "The probe finds the MEGOGO and Sweet.tv IDs on the QN85C; launching each by ID opens the app."
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-TV-009",
+      "title": "Discover Samsung TVs on the LAN (SSDP)",
+      "epic": "E1-tv-control",
+      "spec": "docs/specs/tv-control/F-TV-009-tv-discovery.md",
+      "status": "spec-draft",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": "./gradlew :tv-client:test --tests '*Discovery*'",
+        "on_device": "tv_discover lists the three TVs in the house with model names."
+      },
+      "passes": false,
+      "notes": "Added 2026-12-20: several TVs in the house and the stage 3 first-run setup need discovery."
+    },
+    {
+      "id": "F-CAT-001",
+      "title": "My subscriptions and region for where-to-watch answers",
+      "epic": "E3-catalog-playback",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Without TMDB (deferred by the user 2026-12-20) Claude answers where-to-watch with its own web search; the server supplies the subscriptions and region."
+    },
+    {
+      "id": "F-CAT-002",
+      "title": "Play a Netflix title by ID through DIAL",
+      "epic": "E3-catalog-playback",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-005"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-CAT-003",
+      "title": "Play a YouTube video by ID through DIAL",
+      "epic": "E3-catalog-playback",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-005"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Added 2026-12-20: YouTube Premium is one of the subscriptions and DIAL answers for YouTube on all three TVs."
+    },
+    {
+      "id": "F-CAT-004",
+      "title": "MEGOGO and Sweet.tv in-app search macros",
+      "epic": "E3-catalog-playback",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-003",
+        "F-TV-007",
+        "F-TV-008"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-MEM-001",
+      "title": "SQLite storage and a log of every tool call",
+      "epic": "E4-memory",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-MEM-002",
+      "title": "Preference profile and standing instructions",
+      "epic": "E4-memory",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-MEM-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Seed: content language rules from docs/product/vision.md."
+    },
+    {
+      "id": "F-MEM-003",
+      "title": "Explicit feedback (liked / didn't like)",
+      "epic": "E4-memory",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-MEM-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-SKL-001",
+      "title": "MCP prompts for the main scenarios",
+      "epic": "E5-skills-prompts",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-CAT-001",
+        "F-TV-005"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-SKL-003",
+      "title": "Recommendations limited to my subscriptions",
+      "epic": "E5-skills-prompts",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-MEM-002",
+        "F-MEM-003",
+        "F-CAT-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-SKL-002",
+      "title": "SKILL.md and claude.ai Project instructions",
+      "epic": "E5-skills-prompts",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-SKL-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-MEM-004",
+      "title": "Import Netflix viewing activity (CSV)",
+      "epic": "E4-memory",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-MEM-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-MEM-005",
+      "title": "Import YouTube watch history (Google Takeout)",
+      "epic": "E4-memory",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-MEM-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-RMT-001",
+      "title": "Spike: does Claude mobile voice mode call a custom connector?",
+      "epic": "E6-remote-access",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-FND-005"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Stage 2 is gated on user approval after this spike."
+    },
+    {
+      "id": "F-RMT-002",
+      "title": "Streamable HTTP transport",
+      "epic": "E6-remote-access",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-RMT-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-RMT-003",
+      "title": "OAuth 2.0 with PKCE for the MCP endpoint",
+      "epic": "E6-remote-access",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-RMT-002"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-RMT-004",
+      "title": "Publish the MCP endpoint through a free HTTPS tunnel",
+      "epic": "E6-remote-access",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-RMT-003"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-MNT-001",
+      "title": "Install an app from the store, step by step with confirmation",
+      "epic": "E7-tv-maintenance",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-003"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-MNT-002",
+      "title": "Common settings fixes, step by step with confirmation",
+      "epic": "E7-tv-maintenance",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-003"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-DST-001",
+      "title": "Spike: Docker networking for Wake-on-LAN and discovery per OS",
+      "epic": "E8-distribution",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-002",
+        "F-TV-009"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Added 2026-12-20: stage 3, anyone runs the server with one Docker command. Gated on user approval."
+    },
+    {
+      "id": "F-DST-002",
+      "title": "Docker image and one-command start",
+      "epic": "E8-distribution",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-DST-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-DST-003",
+      "title": "First-run setup: discover, configure and pair TVs",
+      "epic": "E8-distribution",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-DST-002",
+        "F-TV-009",
+        "F-TV-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "F-CAT-005",
+      "title": "TMDB title search (uk-UA with English fallback)",
+      "epic": "E3-catalog-playback",
+      "spec": null,
+      "status": "blocked",
+      "depends_on": [
+        "F-FND-004"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Deferred by the user on 2026-12-20 (no TMDB key for now). Unblock only on user request."
+    },
+    {
+      "id": "F-CAT-006",
+      "title": "TMDB UA watch providers and where-to-watch",
+      "epic": "E3-catalog-playback",
+      "spec": null,
+      "status": "blocked",
+      "depends_on": [
+        "F-CAT-005"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "Deferred by the user on 2026-12-20. First call when unblocked: /watch/providers/movie?watch_region=UA to see whether MEGOGO and Sweet.tv are covered."
+    }
+  ]
+}

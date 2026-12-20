@@ -1,6 +1,6 @@
 # ADR-0006: Configuration home, several TVs, secrets outside the repository
 
-- Status: proposed
+- Status: accepted (user reviewed the architecture, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: agent, from the kickoff interview (several TVs in different rooms; later anyone may
   run it in Docker)
@@ -21,8 +21,8 @@ the repository may become public (C4). Agents must not read pairing tokens or AP
   `default`. Exactly one TV is the default when more than one is configured.
 - Every TV tool takes an optional `tv` argument (id, name or room alias); without it the default TV
   is used. `tv_status` without `tv` reports all TVs.
-- Pairing tokens are stored per TV id in `secrets/`; the TMDB token comes from the environment
-  variable `TMDB_API_TOKEN` or `secrets/tmdb.token`.
+- Pairing tokens are stored per TV id in `secrets/`. If the deferred TMDB features are approved,
+  the TMDB token comes from the environment variable `TMDB_API_TOKEN` or `secrets/tmdb.token`.
 - `.claude/settings.json` denies agent reads of `~/.tv-agent/secrets/**`; `.gitignore` excludes
   local config, tokens and `.env` files.
 - The repository and its docs never contain real IP addresses, MAC addresses, device UUIDs or

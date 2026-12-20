@@ -1,6 +1,6 @@
 # ADR-0001: Gradle (Kotlin DSL) with wrapper, JDK 25, thin OS scripts
 
-- Status: proposed
+- Status: accepted (user reviewed the architecture, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: agent, from the kickoff interview ("do as you recommend"; "choose the JDK yourself")
 

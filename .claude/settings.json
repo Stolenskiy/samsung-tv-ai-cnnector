@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.tv-agent/secrets/**)",
+      "Edit(~/.tv-agent/secrets/**)",
+      "Read(//data/secrets/**)",
+      "Read(**/*.token)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  }
+}

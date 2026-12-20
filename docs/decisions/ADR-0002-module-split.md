@@ -1,6 +1,6 @@
 # ADR-0002: Module split, created lazily
 
-- Status: proposed
+- Status: accepted (user reviewed the architecture, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: agent (kickoff suggested the split; asks to confirm it in an ADR)
 
@@ -13,8 +13,8 @@ run on every OS as part of verify. Empty modules add build time and reading cost
 
 - Modules now: `tv-client` (plain Java), `tv-fake` (test library), `mcp-server` (Spring Boot app),
   `repo-checks` (tests that validate the repository itself).
-- `catalog` (E3) and `memory` (E4) are added by the first feature of their epic, with the same
-  rule: plain Java, no Spring.
+- `memory` (E4) is added by the first feature of its epic, with the same rule: plain Java, no
+  Spring. `catalog` (TMDB) is added only if the user approves the deferred TMDB features.
 - Dependency direction: `mcp-server` → libraries; libraries never depend on each other unless a
   spec says so; `tv-fake` is a test dependency only.
 - Base package `dev.tvagent.<module>`.

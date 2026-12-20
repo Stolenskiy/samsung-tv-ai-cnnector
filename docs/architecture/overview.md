@@ -1,6 +1,6 @@
 # Architecture overview
 
-Status: draft, awaiting user review (2026-12-20). Decisions behind it are in `docs/decisions/`.
+Status: approved-by: user, 2026-12-20. Decisions behind it are in `docs/decisions/`.
 
 ## Context
 
@@ -9,7 +9,7 @@ flowchart LR
   user((User voice/text)) --> app[Claude app<br/>Desktop now, mobile later]
   app -- "MCP over stdio (stage 1)<br/>Streamable HTTP + OAuth (stage 2)" --> srv[TV Agent MCP server<br/>Java, on the user's PC]
   srv -- "REST 8001/8002, WebSocket 8002,<br/>DIAL 8080, Wake-on-LAN UDP 9" --> tvs[(Samsung TVs<br/>home LAN)]
-  srv -- HTTPS --> tmdb[TMDB API]
+  srv -. "HTTPS (deferred, optional)" .-> tmdb[TMDB API]
   srv --- home[(TV_AGENT_HOME<br/>config, secrets, SQLite, logs)]
   app -- "own web search" --> web[(Web)]
 ```
@@ -25,7 +25,7 @@ calls Claude.
 | `tv-fake` | test library | In-process fake TV on ephemeral ports that imitates the endpoints `tv-client` uses, with scriptable behaviour (offline, slow, deny pairing) | JDK |
 | `mcp-server` | Spring Boot app | MCP tools/prompts/resources, TV registry, configuration, request logging; wires the other modules | `tv-client`, later `catalog`, `memory` |
 | `repo-checks` | tests only | Validates `features.json` against its schema, spec links and requirement IDs in tests | Jackson, JSON Schema validator |
-| `catalog` (E3) | plain Java library | TMDB search, details, recommendations and UA watch providers | JDK, Jackson |
+| `catalog` (deferred) | plain Java library | TMDB search, details, recommendations and UA watch providers; created only if the user approves the TMDB features | JDK, Jackson |
 | `memory` (E4) | plain Java library | Preferences, standing instructions, request log, feedback, imported history in SQLite | sqlite-jdbc |
 
 `catalog` and `memory` are created when their epics start (ADR-0002). Libraries stay free of
@@ -55,8 +55,9 @@ Spring so they can be tested fast and reused by a future CLI.
 
 ## Main data flow (S1: "which subscription has <film>, open it")
 
-1. Claude calls `catalog_search` (TMDB, uk-UA with English fallback) and `catalog_where_to_watch`
-   (UA providers). For services TMDB does not cover, Claude uses its own web search.
+1. Claude reads the user's subscriptions and region from the server (tool or resource) and finds
+   where the title is available with its own web search. (If the deferred TMDB features are
+   approved, `catalog_*` tools add structured search and UA providers.)
 2. Claude applies the user's standing instructions (from a memory tool or prompt) to choose the
    service and language.
 3. Claude calls `tv_power_on` if needed, then `tv_play` (Netflix: DIAL with the title ID;

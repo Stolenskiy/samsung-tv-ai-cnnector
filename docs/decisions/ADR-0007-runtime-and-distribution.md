@@ -1,6 +1,6 @@
 # ADR-0007: Run the jar directly in stage 1; Docker image in stage 3
 
-- Status: proposed
+- Status: accepted (user reviewed the architecture, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: agent, from the kickoff interview ("run the jar directly in stage 1; later anyone
   should start it in Docker with one command")

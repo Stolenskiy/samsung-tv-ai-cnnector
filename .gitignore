@@ -1,6 +1,32 @@
 # IDE
 .idea/
 *.iml
+.vscode/
 
 # macOS
 .DS_Store
+
+# Gradle and build output
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# Local configuration and secrets (live in ~/.tv-agent; these guard against copies in the repo)
+.tv-agent/
+secrets/
+*.token
+.env
+.env.*
+config.local.yml
+application-local.yml
+
+# Personal data exports (viewing history imports)
+*.csv
+watch-history.json
+!**/src/test/resources/**/*.csv
+!**/src/test/resources/**/watch-history.json
+
+# Logs and local databases
+*.log
+*.db
