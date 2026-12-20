@@ -261,6 +261,22 @@
       "notes": "Kickoff fresh-agent check 2026-12-20: added because vision.md success criteria 1 and 4 had no backlog item; includes pairing the two other TVs."
     },
     {
+      "id": "F-TV-011",
+      "title": "Stop a TV call that the client cancelled",
+      "epic": "E1-tv-control",
+      "spec": null,
+      "status": "planned",
+      "depends_on": [
+        "F-TV-001"
+      ],
+      "verification": {
+        "automated": null,
+        "on_device": null
+      },
+      "passes": false,
+      "notes": "2026-12-21: added on the user's instruction after the F-TV-001 device check (docs/device/qn85c.md, \"AC6 repeated, and Q5\", step 5a). The server logs 'No handler registered for notification method: notifications/cancelled', so a tv_pair cancelled in Claude Code kept its connection to the TV open until the 30 s pairing timeout. Whether a prompt stays on screen meanwhile was not checked. The spec decides the scope (tv_pair; later long calls such as tv_power_off polling and the launch ladder). Not started: the user asked only to plan it. Placed after F-TV-010: it does not block E1 acceptance."
+    },
+    {
       "id": "F-CAT-001",
       "title": "My subscriptions and region for where-to-watch answers",
       "epic": "E3-catalog-playback",

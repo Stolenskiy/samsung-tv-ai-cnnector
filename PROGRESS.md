@@ -11,16 +11,21 @@ Rewritten by every session. Last update: 2026-12-21 (end of session 2, F-TV-001 
 - Broken: no failing check. Two gaps found in session 2 (`docs/device/qn85c.md`, "AC6
   repeated, and Q5"):
   - A token revoked on the TV brings the prompt back (spec Q5). By the code, a channel tool would
-    then show an unannounced prompt and return `TIMEOUT` after 5 s (spec Q6, open).
+    then show an unannounced prompt and return `TIMEOUT` after 5 s. The user decided (F-TV-001
+    Q6): delete the pairing and return `NOT_PAIRED`; the requirement goes into F-TV-003.
   - The server ignores `notifications/cancelled`, so a cancelled `tv_pair` holds the connection
-    for up to 30 s. Not tracked in any spec or feature yet.
-- Waiting for the user: spec Q6, how channel tools handle a revoked token (decide before
-  F-TV-003); whether to track the cancel gap; the F-DEV-001 spike at the QN85C.
+    for up to 30 s. Tracked as F-TV-011 (planned, after F-TV-010).
+- Waiting for the user:
+  - approval of the revoked-pairing requirement in the F-TV-003 spec;
+  - deleting the leftover `~/.tv-agent/secrets/qn85c.token` (agents must not touch `secrets/`);
+  - the F-DEV-001 spike at the QN85C;
+  - at the next visit: the Access Notification item, whether a prompt goes away when the
+    connection closes, and the 00:16:58 screen (not confirmed yet).
 - Next:
   - If the user is at the TV: F-DEV-001 with the `on-device-check` skill. TV menus are in
     Ukrainian: give menu paths in Ukrainian.
   - Otherwise: F-TV-002 (Wake-on-LAN), then F-TV-004. F-TV-003, 005, 006 and 007 are unblocked
-    (F-TV-001 is `done`), but F-TV-003 needs the user's revoked-token decision first.
+    (F-TV-001 is `done`); F-TV-003 starts once the user approves its new requirement.
 
 ## Session log
 
@@ -28,12 +33,12 @@ Newest first, 3–6 lines per session.
 
 ### 2026-12-20/21, session 2 (F-TV-001 AC6 repeat, Q5)
 
-- No usable pairing was stored at 23:48 (cause unknown), so AC6 ran again at the QN85C: 1st
-  `tv_pair` `TIMEOUT` (the user said they missed it), 2nd prompt + Allow, 3rd silent.
+- The 23:39 pairing is most likely in `qn85c.token`; the rebuilt jar reads `tv-qn85c.token`,
+  so AC6 ran again: 1st `tv_pair` `TIMEOUT` (user missed it), 2nd prompt + Allow, 3rd silent.
 - Q5: after the user deleted "TV Agent" on the TV, `tv_pair` with the old token showed the prompt
   again and stored the token sent after Allow. Access Notification read as "Вимк."; Q6 added.
-- A `tv_pair` cancelled in Claude Code ran on for 30 s on the server (no cancel handler).
-- Docs only: device log, F-TV-001 spec, `features.json` notes (F-TV-001, F-TV-003).
+- A `tv_pair` cancelled in Claude Code ran on for 30 s on the server: F-TV-011 planned.
+- Docs only: device log, specs F-TV-001 and F-TV-003, `features.json` (notes, F-TV-011).
 
 ### 2026-12-20, session 1 (continued: F-FND-004 Q1, F-TV-001)
 

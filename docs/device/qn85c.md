@@ -92,8 +92,14 @@ Method: `tv_status` and `tv_pair` through Claude Code (the `tv-agent` MCP server
 `qn85c`, port 8002. Times and durations come from the server log. Firmware: not read. The TV menus
 are in Ukrainian. Before: `tv_status` reported `paired: false`, so no usable pairing was stored
 (no file, or one without a token or fingerprint). The log shows that the pairing from the section
-above was usable at 23:40, when the second `tv_pair` used it. Why it was not usable by 23:48 is
-unknown; no repository code deletes it. Nobody checked whether the TV still listed "TV Agent"
+above was usable at 23:40, when the second `tv_pair` used it. Cause, from timestamps and git
+history (2026-12-21): the code changed the file name; nothing deleted the file. The servers of 23:39 and 23:40 ran a jar
+built before the review fix that added the `tv-` prefix (spec TV-TOKEN-R1, to avoid a clash with
+`tmdb.token`; before it the file was `<id>.token`). The jar was rebuilt at 23:44:00 and committed
+with the prefix already in place (a6d2871, 3dfc4ac at 23:44:17). The servers from 23:48 looked
+for `tv-qn85c.token`, which did not exist yet. `secrets/` now holds two entries (directory link
+count); the agent did not look at their names. The second is most likely the old `qn85c.token`
+with the 23:39 token. Nobody checked whether the TV still listed "TV Agent"
 from 23:39 during steps 2a and 2b. The Access Notification setting was read only in step 4, after
 steps 2 and 3.
 
@@ -123,7 +129,9 @@ steps 2 and 3.
 - Cancelling: the server logs `No handler registered for notification method:
   notifications/cancelled` and waits out the full pairing timeout. A cancelled `tv_pair` keeps the
   connection open for up to 30 s. Whether a prompt it caused stays on screen that long was not
-  checked.
+  checked. Tracked as F-TV-011 (planned).
+- For the next visit (the user, 2026-12-21): which menu item and value Access Notification really
+  is, and whether a prompt goes away from the screen when the client closes the connection.
 
 ## Open questions for the E2 spike
 
