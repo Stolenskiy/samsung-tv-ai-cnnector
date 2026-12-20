@@ -1,7 +1,7 @@
 # F-FND-004: stdio MCP server skeleton with `tv_status` for several TVs
 
-- Status: draft
-- Approval: pending
+- Status: approved
+- Approval: approved-by: user, 2026-12-20
 - Epic: E0-foundation · Depends on: F-FND-002
 - Parent docs: `docs/product/vision.md` (S5, S7, C3, C5, C7), ADR-0003, ADR-0006, ADR-0007,
   `docs/device/qn85c.md`
@@ -105,4 +105,8 @@ Server:
 
 ## Changelog
 
+- 2026-12-20: the live check showed that the 2024 and 2025 models return the TV name
+  HTML-escaped (`55&quot; Neo QLED`); TV-STATUS-R2's TV name is now decoded (basic entities).
+  AC7 passed: `qn85c` reachable as TQ65QN85CATXXC; the other two TVs reachable too.
+- 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

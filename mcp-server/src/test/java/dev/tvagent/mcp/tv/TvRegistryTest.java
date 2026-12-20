@@ -1,0 +1,83 @@
+package dev.tvagent.mcp.tv;
+
+import dev.tvagent.mcp.config.TvAgentProperties;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TvRegistryTest {
+
+    private static TvAgentProperties.Tv tv(final String id, final String name, final List<String> rooms,
+                                           final boolean isDefault) {
+        return new TvAgentProperties.Tv(id, name, rooms, "192.0.2.1", null, 8001, isDefault);
+    }
+
+    private static TvRegistry registry(final TvAgentProperties.Tv... tvs) {
+        return new TvRegistry(new TvAgentProperties(List.of(tvs), Duration.ofSeconds(1)));
+    }
+
+    private static final TvAgentProperties.Tv QN85C = tv("qn85c", "Samsung QN85C 65", List.of("bedroom", "Спальня"), true);
+    private static final TvAgentProperties.Tv NEO = tv("neo-qled-55", "Samsung 55 Neo QLED", List.of(), false);
+
+    @Test
+    @DisplayName("FND-MCP-R5: tv argument resolves by id, name or room alias, ignoring case")
+    void resolvesByIdNameOrRoom() {
+        final TvRegistry registry = registry(QN85C, NEO);
+        for (final String argument : List.of("QN85C", "samsung qn85c 65", "спальня", "Bedroom", "  bedroom ")) {
+            assertThat(registry.selectOne(argument)).as(argument)
+                    .isEqualTo(new TvRegistry.Selection.Selected(List.of(QN85C)));
+        }
+    }
+
+    @Test
+    @DisplayName("FND-MCP-R5: an unknown tv argument fails with the list of configured TVs")
+    void unknownTvListsConfiguredTvs() {
+        final TvRegistry.Selection selection = registry(QN85C, NEO).selectOne("kitchen");
+        assertThat(selection).isInstanceOfSatisfying(TvRegistry.Selection.Failed.class, failed ->
+                assertThat(failed.message()).contains("kitchen", "qn85c", "neo-qled-55", "bedroom"));
+    }
+
+    @Test
+    @DisplayName("FND-MCP-R5: a room shared by two TVs is ambiguous and asks for the id")
+    void ambiguousRoom() {
+        final TvRegistry registry = registry(tv("a", "A", List.of("kids"), true), tv("b", "B", List.of("kids"), false));
+        assertThat(registry.selectOne("kids")).isInstanceOfSatisfying(TvRegistry.Selection.Failed.class,
+                failed -> assertThat(failed.message()).contains("several TVs", "a, b"));
+    }
+
+    @Test
+    @DisplayName("FND-MCP-R6: without tv argument the default TV, or the only TV, is used")
+    void defaultRule() {
+        assertThat(registry(NEO, QN85C).selectOne(null)).isEqualTo(new TvRegistry.Selection.Selected(List.of(QN85C)));
+        assertThat(registry(NEO).selectOne(" ")).isEqualTo(new TvRegistry.Selection.Selected(List.of(NEO)));
+        assertThat(registry(NEO, tv("c", "C", List.of(), false)).selectOne(null))
+                .isInstanceOf(TvRegistry.Selection.Failed.class);
+        assertThat(registry().selectOne(null)).isInstanceOf(TvRegistry.Selection.Failed.class);
+    }
+
+    @Test
+    @DisplayName("TV-STATUS-R1: status without tv argument selects every TV")
+    void statusSelectsAll() {
+        assertThat(registry(QN85C, NEO).selectForStatus(null))
+                .isEqualTo(new TvRegistry.Selection.Selected(List.of(QN85C, NEO)));
+    }
+
+    @Test
+    @DisplayName("FND-MCP-R4: duplicate ids, missing id or host and two defaults are reported, not thrown")
+    void reportsProblems() {
+        final TvRegistry registry = registry(
+                tv("qn85c", "A", List.of(), true),
+                tv("QN85C", "B", List.of(), true),
+                new TvAgentProperties.Tv(null, "C", List.of(), null, null, 8001, false));
+        assertThat(registry.problems()).containsExactlyInAnyOrder(
+                "Duplicate TV id 'QN85C'.",
+                "TV #3 has no id.",
+                "TV #3 has no host.",
+                "More than one TV is marked default: qn85c, QN85C.");
+        assertThat(registry(QN85C, NEO).problems()).isEmpty();
+    }
+}

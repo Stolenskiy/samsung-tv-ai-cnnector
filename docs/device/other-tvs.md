@@ -8,6 +8,7 @@ as `qn85c.md`: no addresses or device IDs here.
 | Field | Value |
 |---|---|
 | `modelName` / `model` | GQ55QN1EFAUXZG / 25_RSL_QTV |
+| `name` | `55&quot; Neo QLED`: HTML-escaped in the JSON (the QN85C's name has no special characters); `tv_status` decodes it |
 | API `version`, `TokenAuthSupport` | 2.0.25, true |
 | `networkType`, `countryCode` | wireless, HR |
 | TLS certificate | `CN=Samsung SmartViewSDK Cert. G2`, valid to 2072-03-25, SHA-256 `8F:D9:78:33:AE:AF:03:25:4E:E9:36:53:0E:32:47:B4:0B:03:46:84:B3:33:3D:AB:F9:3E:2F:D8:76:31:FA:48` |
@@ -19,6 +20,7 @@ as `qn85c.md`: no addresses or device IDs here.
 | Field | Value |
 |---|---|
 | `modelName` / `model` | UE55DU7100UXUA / 24_KSUE_UB_T09 |
+| `name` | `55&quot; Crystal UHD`: HTML-escaped, like the 2025 TV |
 | API `version`, `TokenAuthSupport` | 2.0.25, true |
 | `networkType`, `countryCode` | wireless, UA |
 | TLS certificate | same G2 certificate and fingerprint as the 2025 TV |

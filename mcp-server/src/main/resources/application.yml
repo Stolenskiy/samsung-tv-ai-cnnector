@@ -1,0 +1,22 @@
+# stdout carries the MCP protocol (C5): no banner, logs go to stderr and a file (logback.xml).
+spring:
+  application:
+    name: tv-agent
+  main:
+    banner-mode: off
+    web-application-type: none
+    log-startup-info: false
+  config:
+    import: "optional:file:${TV_AGENT_HOME:${user.home}/.tv-agent}/config.yml"
+  ai:
+    mcp:
+      server:
+        name: tv-agent
+        version: "@serverVersion@"
+        type: SYNC
+        stdio: true
+        instructions: >-
+          Controls the user's Samsung TVs on the home network. Call tv_status to see which TVs are
+          configured and reachable. TV tools take an optional `tv` argument (id, name or room); without
+          it the default TV is used. The server cannot see the TV screen: ask the user to confirm what
+          the TV shows before claiming a visual result.
