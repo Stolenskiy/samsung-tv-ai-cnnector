@@ -22,7 +22,8 @@ import java.util.concurrent.Executors;
 
 /**
  * In-process fake Samsung TV for tests. Imitates the REST endpoints measured on the real TVs
- * (docs/device/qn85c.md) with fictional values, on an ephemeral port.
+ * (docs/device/qn85c.md) with fictional values, on an ephemeral port. With
+ * {@link Builder#remoteChannel} it also serves the TLS WebSocket remote-control channel.
  */
 public final class FakeTv implements AutoCloseable {
 
@@ -31,6 +32,64 @@ public final class FakeTv implements AutoCloseable {
 
     /** State of an app as reported by {@code GET /api/v2/applications/{id}}. */
     public record App(String name, boolean running, boolean visible, String version) {
+    }
+
+    /** How the TV answers a client that does not present the granted token. */
+    public enum PromptAnswer {
+        /** The user accepts: {@code ms.channel.connect} with the token. */
+        ACCEPT,
+        /** The user denies: {@code ms.channel.unauthorized}, then a Close frame. */
+        DENY,
+        /** Nobody answers: nothing is sent. */
+        NO_ANSWER,
+        /** The TV sends a Close frame without any event. */
+        CLOSE,
+        /** The TCP connection ends without a Close frame. */
+        DROP,
+        /** The TV lets the client in but sends no token (like TVs without token support). */
+        ACCEPT_WITHOUT_TOKEN
+    }
+
+    /** One WebSocket connection to the remote channel, as the fake saw it. */
+    public static final class ChannelConnection {
+        private final String clientName;
+        private final String token;
+        private final List<String> messages = new java.util.concurrent.CopyOnWriteArrayList<>();
+        private volatile boolean closed;
+
+        ChannelConnection(final String clientName, final String token) {
+            this.clientName = clientName;
+            this.token = token;
+        }
+
+        /** The decoded {@code name} query parameter. */
+        public String clientName() {
+            return clientName;
+        }
+
+        /** The {@code token} query parameter, or {@code null} when absent. */
+        public String token() {
+            return token;
+        }
+
+        /** Text messages the client sent, in order (live list). */
+        public List<String> messages() {
+            return messages;
+        }
+
+        /** Whether the connection has ended. */
+        public boolean closed() {
+            return closed;
+        }
+
+        void markClosed() {
+            closed = true;
+        }
+
+        @Override
+        public String toString() {
+            return "ChannelConnection[clientName=" + clientName + ", closed=" + closed + "]";
+        }
     }
 
     /** One request as received by the fake. */
@@ -46,11 +105,19 @@ public final class FakeTv implements AutoCloseable {
     private final List<RecordedRequest> requests = new CopyOnWriteArrayList<>();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final HttpServer server;
+    private final FakeRemoteChannel channel;
+    private final FakeCertificate certificate;
+    private final String token;
     private volatile boolean online = true;
 
-    private FakeTv(final Map<String, String> device, final Map<String, App> apps) {
+    private FakeTv(final Map<String, String> device, final Map<String, App> apps, final Builder builder) {
         this.device = device;
         this.apps = apps;
+        this.certificate = builder.certificate;
+        this.token = builder.token;
+        this.channel = builder.channelAnswer == null ? null
+                : new FakeRemoteChannel(builder.certificate, builder.token, builder.channelAnswer,
+                builder.promptDelay, executor);
         for (final Endpoint endpoint : Endpoint.values()) {
             faults.put(endpoint, new Faults());
         }
@@ -77,6 +144,51 @@ public final class FakeTv implements AutoCloseable {
     /** Port of the REST API (the real TV uses 8001). */
     public int restPort() {
         return server.getAddress().getPort();
+    }
+
+    /** Port of the TLS remote-control channel (the real TV uses 8002). */
+    public int wsPort() {
+        return requireChannel().port();
+    }
+
+    /** The token this fake grants on pairing (the current one after {@link #reissueToken()}). */
+    public String token() {
+        return channel == null ? token : channel.token();
+    }
+
+    /** The next client that presents the granted token gets a new token in {@code ms.channel.connect}. */
+    public FakeTv reissueToken() {
+        requireChannel().reissueToken();
+        return this;
+    }
+
+    /** The certificate the remote channel presents. */
+    public FakeCertificate certificate() {
+        return certificate;
+    }
+
+    /** WebSocket connections to the remote channel so far, in order. */
+    public List<ChannelConnection> channelConnections() {
+        return requireChannel().connections();
+    }
+
+    /** Changes how the pairing prompt is answered for following connections. */
+    public FakeTv promptAnswer(final PromptAnswer answer) {
+        requireChannel().answer(answer);
+        return this;
+    }
+
+    /** Time the user takes to answer the prompt. */
+    public FakeTv promptDelay(final Duration delay) {
+        requireChannel().promptDelay(delay);
+        return this;
+    }
+
+    private FakeRemoteChannel requireChannel() {
+        if (channel == null) {
+            throw new IllegalStateException("Start the fake with Builder.remoteChannel(...) to use the channel");
+        }
+        return channel;
     }
 
     /** All requests received so far, in order. */
@@ -116,6 +228,9 @@ public final class FakeTv implements AutoCloseable {
         if (online) {
             online = false;
             server.stop(0);
+            if (channel != null) {
+                channel.close();
+            }
         }
         return this;
     }
@@ -231,6 +346,10 @@ public final class FakeTv implements AutoCloseable {
     public static final class Builder {
         private final Map<String, String> device = new LinkedHashMap<>();
         private final Map<String, App> apps = new LinkedHashMap<>();
+        private PromptAnswer channelAnswer;
+        private FakeCertificate certificate = FakeCertificate.FIRST;
+        private String token = String.valueOf(10_000_000 + new java.security.SecureRandom().nextInt(90_000_000));
+        private Duration promptDelay = Duration.ZERO;
 
         private Builder() {
             device.put("FrameTVSupport", "false");
@@ -286,8 +405,31 @@ public final class FakeTv implements AutoCloseable {
             return this;
         }
 
+        /** Serves the TLS remote-control channel; new clients' prompts get {@code answer}. */
+        public Builder remoteChannel(final PromptAnswer answer) {
+            this.channelAnswer = answer;
+            return this;
+        }
+
+        /** Certificate of the remote channel (default {@link FakeCertificate#FIRST}). */
+        public Builder certificate(final FakeCertificate value) {
+            this.certificate = value;
+            return this;
+        }
+
+        /** Token granted on pairing (default: random 8 digits, like the real TVs' tokens). */
+        public Builder token(final String value) {
+            this.token = value;
+            return this;
+        }
+
+        public Builder promptDelay(final Duration value) {
+            this.promptDelay = value;
+            return this;
+        }
+
         public FakeTv start() {
-            return new FakeTv(new LinkedHashMap<>(device), new LinkedHashMap<>(apps));
+            return new FakeTv(new LinkedHashMap<>(device), new LinkedHashMap<>(apps), this);
         }
     }
 
