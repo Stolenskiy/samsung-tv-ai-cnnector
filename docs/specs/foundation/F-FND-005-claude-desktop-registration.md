@@ -64,6 +64,7 @@ before the user touches Claude Desktop.
 
 ## Changelog
 
+- 2026-12-20: confirmed by the user in Claude Code CLI v2.1.353, registered with `claude mcp add` at local scope. Asked "Який стан телевізора в спальні?", Claude called `tv_status` and answered: QN85C 65" (`TQ65QN85CATXXC`), default TV, power on, Wi-Fi, 49 ms, Tizen API 2.0.25, token auth supported. This proves the server works with a real Claude client. AC4 (Claude Desktop) stays open.
 - 2026-12-20: implemented; AC1-AC3 verified (snippet parses and its paths exist; smoke passes from another working directory). AC4 waits for the user.
 - 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

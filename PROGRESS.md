@@ -12,6 +12,7 @@ Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff).
 - Waiting for the user:
   1. F-FND-005 AC4 (`awaiting-device-check`): add the snippet that `./scripts/init.sh` prints to
      Claude Desktop, restart it, ask for the TV status, and confirm the QN85C model appears.
+     Already confirmed in Claude Code CLI on 2026-12-20 (spec changelog), not yet in Desktop.
   2. Approve the drafts F-DEV-001 and F-TV-001..009 (F-TV-001 Q2: whether the fake TV's TLS
      WebSocket server is JDK-only or a test library).
   3. Say when they are next to the QN85C for the spike.
