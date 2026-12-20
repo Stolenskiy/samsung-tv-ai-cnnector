@@ -29,7 +29,7 @@ Support › About This TV). Owner action, part of the E2 spike.
 |---|---|---|
 | 8001 | REST `/api/v2/` over HTTP | curl |
 | 8002 | REST `/api/v2/` over HTTPS; WebSocket not opened yet (it would show a pairing prompt) | curl, openssl |
-| 8080 | DIAL REST `/ws/apps/<Name>` | curl `GET` |
+| 8080 | DIAL 2.2 REST: `/ws/app/<Name>` (the Application-URL) and `/ws/apps/<Name>` answer the same XML; `<link rel="run">` present | curl `GET` |
 | 7678 | DIAL device description; header `Application-URL: http://<tv>:8080/ws/app/` | curl |
 | 9197 | UPnP MediaRenderer (DMR) | SSDP |
 | 9119 | Screen sharing service | SSDP |
@@ -46,7 +46,9 @@ so the certificate identifies the generation, not the device.
 |---|---|
 | `3201907018807` (Netflix) | 200, `running: true`, `visible: false`, version 70.23.15090. The first request of the session returned an empty body; the repeat returned the JSON. |
 | `111299001912` (YouTube) | 200, `running: true`, `visible: false`, version 2.1.513 |
-| `org.tizen.browser` | 404: the browser has a different app id on this TV (to find in E2) |
+| `org.tizen.browser` | 404: not the browser id on this TV |
+| `3201907018784` (older browser id) | 404 |
+| `3202010022079` (browser) | 200, `name: Browser`, version 5.4.05270 (found 2026-12-20 18:40 from the community list in the samsungtvws repository, `APPLICATIONS.md`) |
 | `11101200001` (old Netflix id) | 404 |
 | `/api/v2/applications/` (list) | 404: no installed-apps list over REST |
 
@@ -55,9 +57,13 @@ said `running: true`. The two views disagree; the launch ladder must not rely on
 
 Hypothesis for E2: `visible: true` marks the foreground app (two other TVs reported YouTube
 `visible: true` while in use). If confirmed, it gives a partial "is this app on screen" check for
-known app ids.
+known app ids. Evidence so far: at 2026-12-20 18:40 the Browser was `running: true,
+visible: true` while Netflix and YouTube were `running: true, visible: false`: one visible app
+at a time. What the screen showed was not confirmed by the user, so this stays a hypothesis.
 
 ## Open questions for the E2 spike
 
 Pairing and token reuse, Wake-on-LAN over Wi-Fi from standby, each launch-ladder step for Netflix
-and YouTube, browser app id and URL opening, text input, MEGOGO and Sweet.tv app ids, power off.
+and YouTube, URL opening in the browser (`3202010022079`), text input, MEGOGO and Sweet.tv app
+ids, power off. The test matrix is in
+`docs/specs/device-spike/F-DEV-001-qn85c-test-matrix.md`.
