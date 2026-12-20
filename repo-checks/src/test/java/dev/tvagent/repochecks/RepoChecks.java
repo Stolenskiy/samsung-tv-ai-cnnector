@@ -30,6 +30,7 @@ import java.util.stream.Stream;
  * (FND-REPO-R9), so one run shows the whole list. Works on any directory laid out like the
  * repository, which lets the tests run it on fixture repositories too.
  */
+// Implements: FND-REPO-R9 (every method collects all violations)
 final class RepoChecks {
 
     /** Requirement ID, for example {@code TV-STATUS-R3}. */

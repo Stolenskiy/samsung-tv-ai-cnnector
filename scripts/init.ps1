@@ -3,6 +3,7 @@
 # 2. starts the MCP server jar over stdio and calls tv_status for the TVs in
 #    $env:TV_AGENT_HOME (default ~/.tv-agent)/config.yml (read-only probes),
 # 3. prints the snippet for claude_desktop_config.json.
+# Implements: FND-BUILD-R4
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 & .\gradlew.bat build --console=plain @args

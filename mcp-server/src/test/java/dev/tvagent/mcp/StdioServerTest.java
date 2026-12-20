@@ -123,6 +123,27 @@ class StdioServerTest {
     }
 
     @Test
+    @DisplayName("FND-MCP-R2, FND-REG-R3: a stray application.yml in the working directory is ignored")
+    void ignoresConfigInWorkingDirectory() throws Exception {
+        Files.writeString(otherWorkDir.resolve("application.yml"), """
+                spring:
+                  main:
+                    banner-mode: console
+                  ai:
+                    mcp:
+                      server:
+                        name: hijacked
+                """);
+        final StdioMcpSession session = start();
+        final JsonNode init;
+        try (session) {
+            init = session.initialize(TIMEOUT);
+        }
+        assertThat(init.path("serverInfo").path("name").asString()).isEqualTo("tv-agent");
+        assertThat(session.nonJsonRpcLines()).as("non-protocol lines on stdout").isEmpty();
+    }
+
+    @Test
     @DisplayName("FND-MCP-R4: an invalid config does not stop the server; tv_status returns the problems")
     void invalidConfigIsReported() throws Exception {
         writeConfig("""

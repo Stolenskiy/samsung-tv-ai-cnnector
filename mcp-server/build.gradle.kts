@@ -46,7 +46,7 @@ val java25 = javaToolchains.launcherFor {
     languageVersion.set(JavaLanguageVersion.of(25))
 }
 
-// F-FND-005 FND-REG-R2: start the jar over stdio with the user's real config and call tv_status.
+// Implements: FND-REG-R2 (F-FND-005). Start the jar over stdio with the user's real config and call tv_status.
 tasks.register<JavaExec>("smoke") {
     group = "verification"
     description = "Starts tv-agent.jar over stdio and calls tv_status for the configured TVs (read-only)."
@@ -60,7 +60,7 @@ tasks.register<JavaExec>("smoke") {
     outputs.upToDateWhen { false }
 }
 
-// F-FND-005 FND-REG-R1: print the claude_desktop_config.json entry with absolute paths.
+// Implements: FND-REG-R1 (F-FND-005). Print the claude_desktop_config.json entry with absolute paths.
 tasks.register("claudeDesktopConfig") {
     group = "help"
     description = "Prints the mcpServers entry for Claude Desktop."

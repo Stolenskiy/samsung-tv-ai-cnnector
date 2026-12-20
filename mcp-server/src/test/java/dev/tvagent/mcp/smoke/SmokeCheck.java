@@ -66,7 +66,13 @@ public final class SmokeCheck {
 
     private static void fail(final String reason, final Path stderr) {
         System.err.println("Smoke check failed: " + reason);
-        System.err.println("Server stderr: " + stderr);
+        System.err.println("Last lines of the server's stderr (" + stderr + "):");
+        try {
+            final List<String> lines = Files.readAllLines(stderr);
+            lines.subList(Math.max(0, lines.size() - 25), lines.size()).forEach(System.err::println);
+        } catch (final IOException | RuntimeException e) {
+            System.err.println("(cannot read it: " + e.getMessage() + ")");
+        }
         System.exit(1);
     }
 }

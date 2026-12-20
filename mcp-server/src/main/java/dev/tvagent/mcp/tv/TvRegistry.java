@@ -77,8 +77,8 @@ public class TvRegistry {
         if (defaults.size() == 1) {
             return new Selection.Selected(defaults);
         }
-        return new Selection.Failed("Several TVs are configured and none is the default; say which TV to use. "
-                + describeAll());
+        return new Selection.Failed("Several TVs are configured and not exactly one is marked default; "
+                + "say which TV to use. " + describeAll());
     }
 
     // Implements: FND-MCP-R5

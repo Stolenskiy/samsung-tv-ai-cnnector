@@ -9,8 +9,10 @@ import java.util.List;
 
 /**
  * Settings under {@code tv-agent} in {@code TV_AGENT_HOME/config.yml} or environment variables
- * (ADR-0006). Validation is done by {@link dev.tvagent.mcp.tv.TvRegistry} so that a broken file
- * never stops the server from starting (FND-MCP-R4).
+ * (ADR-0006). Semantic validation (ids, hosts, defaults) is done by
+ * {@link dev.tvagent.mcp.tv.TvRegistry}, so those problems never stop the server (FND-MCP-R4).
+ * Malformed YAML or a value of the wrong type still fails startup; {@code scripts/init.sh} shows
+ * the error.
  *
  * @param tvs           the TVs of the household
  * @param statusTimeout timeout of one status probe

@@ -49,9 +49,10 @@ public final class StatusProbe {
     }
 
     private StatusResult attempt(final TvTarget target, final long start) {
-        final URI uri = URI.create("http://" + hostForUri(target.host()) + ":" + target.restPort() + "/api/v2/");
-        final HttpRequest request = HttpRequest.newBuilder(uri).timeout(timeout).GET().build();
         try {
+            // Inside the try: a malformed host must give a result for this TV, not fail the call.
+            final URI uri = URI.create("http://" + hostForUri(target.host()) + ":" + target.restPort() + "/api/v2/");
+            final HttpRequest request = HttpRequest.newBuilder(uri).timeout(timeout).GET().build();
             final HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                 return unreachable(StatusResult.Reason.BAD_RESPONSE, "HTTP " + response.statusCode(), start);

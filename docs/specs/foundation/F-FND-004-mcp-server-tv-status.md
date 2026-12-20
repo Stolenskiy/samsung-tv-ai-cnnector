@@ -28,12 +28,14 @@ Server:
 - **FND-MCP-R3** The server shall read TVs from `TV_AGENT_HOME/config.yml` (`TV_AGENT_HOME` from
   the environment, default `<user home>/.tv-agent`), let environment variables override values,
   and start normally when the file does not exist.
-- **FND-MCP-R4** If the configuration is invalid (duplicate ids, missing id or host, more than one
-  default), then the server shall still start and every TV tool shall return the configuration
-  problems instead of acting.
+- **FND-MCP-R4** If the configuration is invalid (duplicate ids, missing id or host, a
+  `rest-port` outside 1–65535, more than one default), then the server shall still start and
+  every TV tool shall return the configuration problems instead of acting. (Malformed YAML or a
+  value of the wrong type still stops startup; `scripts/init.sh` shows the error. See Q1.)
 - **FND-MCP-R5** When a TV tool receives a `tv` argument, the server shall resolve it, ignoring
   case, by id, then name, then room alias; if nothing matches, it shall return an error that
-  lists the configured TVs (id, name, rooms).
+  lists the configured TVs (id, name, rooms); if the first level that matches finds several TVs
+  (for example a shared room alias), it shall return an error asking for the TV id.
 - **FND-MCP-R6** When a TV tool other than `tv_status` receives no `tv` argument, the server shall
   use the TV marked `default`, or the only TV when exactly one is configured; otherwise it shall
   return an error asking which TV to use. (No such tool exists in E0; the rule lives in
@@ -46,10 +48,11 @@ Server:
 - **TV-STATUS-R2** For each reported TV the result shall contain: id, name, rooms, whether it is
   the default, `reachable`, and when reachable the model name, model code, TV name, OS, API
   version, power state, network type, token-auth support and the response time in milliseconds.
+  The TV name is reported with basic HTML entities decoded (some TVs send `55&quot; Neo QLED`).
 - **TV-STATUS-R3** The server shall consider a TV reachable when
   `GET http://<host>:<restPort>/api/v2/` (default port 8001) returns 200 with a device JSON within
-  the timeout (default 3 s, configurable); after an empty body or an I/O error it shall retry
-  once.
+  the timeout (default 3 s, configurable); after a failed attempt (empty body, I/O error, other
+  status or not a device JSON) it shall retry once.
 - **TV-STATUS-R4** If a TV does not answer (refused, timeout, unexpected body), then `tv_status`
   shall report it unreachable with the reason and a hint (TV off or in deep standby, wrong
   address, different subnet) and still return results for the other TVs.
@@ -85,7 +88,9 @@ Server:
 
 ## Open questions
 
-- None.
+- Q1: Should malformed YAML and values of the wrong type (`rest-port: abc`) also be reported by
+  the tools instead of stopping startup? Today Claude Desktop shows the server as failed and
+  `scripts/init.sh` prints the error. (user)
 
 ## Verification
 
@@ -105,6 +110,11 @@ Server:
 
 ## Changelog
 
+- 2026-12-20: refinements after the spec review, matching the implementation: R2 (decoded TV
+  name), R3 (retry after any failed attempt), R4 (`rest-port` range; YAML and type errors are not
+  covered, Q1), R5 (ambiguous match asks for the id). A malformed host is reported for that TV
+  only (TV-STATUS-R4), and the server ignores `application.yml` files in its working directory
+  (FND-MCP-R2).
 - 2026-12-20: the live check showed that the 2024 and 2025 models return the TV name
   HTML-escaped (`55&quot; Neo QLED`); TV-STATUS-R2's TV name is now decoded (basic entities).
   AC7 passed: `qn85c` reachable as TQ65QN85CATXXC; the other two TVs reachable too.

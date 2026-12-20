@@ -5,6 +5,7 @@
 # ignored) except Markdown outside docs/specs, docs/ outside docs/specs, and .claude/.
 # Red verify: block the stop once (exit 2, reason on stderr). Still red on the next stop
 # (stop_hook_active=true): let the turn end with a visible warning so the agent can ask the user.
+# Implements: FND-BUILD-R5, FND-BUILD-R6, FND-BUILD-R7, FND-BUILD-R8
 set -u
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/..}" || exit 0
 input="$(cat 2>/dev/null || true)"

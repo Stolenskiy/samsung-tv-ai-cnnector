@@ -82,6 +82,19 @@ class TvStatusToolsTest {
     }
 
     @Test
+    @DisplayName("TV-STATUS-R4: a TV with a malformed host is reported and the other TVs still are")
+    void malformedHostDoesNotHideOtherTvs() {
+        try (FakeTv fake = FakeTv.builder().start()) {
+            final TvAgentProperties.Tv bad = new TvAgentProperties.Tv("bad", "Bad", List.of(), "bad host", null, 8001, false);
+            final TvStatusReport report = tools(tv("good", fake, true), bad).tvStatus(null);
+            assertThat(report.tvs()).extracting(TvStatusReport.TvStatus::id, TvStatusReport.TvStatus::reachable)
+                    .containsExactly(org.assertj.core.groups.Tuple.tuple("good", true),
+                            org.assertj.core.groups.Tuple.tuple("bad", false));
+            assertThat(report.tvs().get(1).reason()).startsWith("UNKNOWN_HOST");
+        }
+    }
+
+    @Test
     @DisplayName("TV-STATUS-R1: with a tv argument only the resolved TV is probed")
     void singleTvByRoom() {
         try (FakeTv a = FakeTv.builder().start(); FakeTv b = FakeTv.builder().start()) {

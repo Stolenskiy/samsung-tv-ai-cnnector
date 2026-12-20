@@ -1,4 +1,5 @@
-// In-process fake Samsung TV for tests (ADR-0005). Main code uses the JDK only (FND-FAKE-R6).
+// In-process fake Samsung TV for tests (ADR-0005).
+// Implements: FND-FAKE-R6 (main code uses the JDK only; other modules use it as a test dependency).
 dependencies {
     testImplementation(libs.jackson.databind)
 }

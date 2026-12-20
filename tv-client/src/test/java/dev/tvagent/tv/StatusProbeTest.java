@@ -93,6 +93,16 @@ class StatusProbeTest {
     }
 
     @Test
+    @DisplayName("TV-STATUS-R4: a malformed host is unreachable with reason UNKNOWN_HOST, not an exception")
+    void malformedHost() {
+        for (final String host : new String[] {"bad host", "my_tv"}) {
+            assertThat(probe.probe(new TvTarget("bad", host, 8001))).as(host)
+                    .isInstanceOfSatisfying(StatusResult.Unreachable.class,
+                            u -> assertThat(u.reason()).isEqualTo(StatusResult.Reason.UNKNOWN_HOST));
+        }
+    }
+
+    @Test
     @DisplayName("TV-STATUS-R6: the probe only sends GET /api/v2/")
     void readOnly() {
         try (FakeTv tv = FakeTv.builder().start()) {
