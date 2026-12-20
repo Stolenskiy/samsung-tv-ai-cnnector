@@ -39,6 +39,7 @@ of version control.
 ```yaml
 # ~/.tv-agent/config.yml (example addresses; find yours in the router or the TV's network menu)
 tv-agent:
+  status-timeout: 3s            # optional; how long tv_status waits for a TV
   tvs:
     - id: qn85c                 # short id used in tool calls and logs
       name: Samsung QN85C 65    # free text
@@ -51,6 +52,8 @@ tv-agent:
       host: 192.0.2.11
       mac: "00:00:5E:00:53:02"
 ```
+
+Environment variables override single settings, for example `TV_AGENT_STATUS_TIMEOUT=5s`.
 
 Find a TV's address and model without pairing: `curl http://<tv-ip>:8001/api/v2/` returns its
 device info. `./scripts/init.sh` prints the status of every configured TV.
