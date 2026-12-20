@@ -2,16 +2,26 @@
 
 ## Current state
 
-Rewritten by every session. Last update: 2026-12-20 (session 1, kickoff, in progress).
+Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff).
 
-- Works: nothing runnable yet. Vision, architecture and ADR-0001..0007 are approved by the user;
-  the repository layout, backlog, agent instructions, scripts and skills exist.
-- Broken: the build does not exist yet (no Gradle wrapper or modules), so `scripts/verify.sh`
-  fails until F-FND-001 lands.
-- In progress: E0 foundation (F-FND-001..005), specs being written in session 1.
-- Needs the user: approve the E0 specs.
-- Next: finish E0 in session 1; then F-DEV-001 (on-device spike) when the user is next to the
-  QN85C, otherwise F-TV-001 (pairing, automated part against the fake TV).
+- Works: E0 is done. `./scripts/verify.sh` is green, with 52 tests: about 1 s warm and 11 s on a
+  full rerun without the build cache. `./scripts/init.sh` builds `mcp-server/build/libs/tv-agent.jar`
+  (stdio MCP server, tool `tv_status`, read-only, several TVs). It starts in about 1.2 s and its
+  smoke check reached all three TVs in the house. The Stop hook is registered.
+- Broken: nothing known.
+- Waiting for the user:
+  1. F-FND-005 AC4 (`awaiting-device-check`): add the snippet that `./scripts/init.sh` prints to
+     Claude Desktop, restart it, ask for the TV status, and confirm the QN85C model appears.
+  2. Approve the drafts F-DEV-001 and F-TV-001..009 (F-TV-001 Q2: whether the fake TV's TLS
+     WebSocket server is JDK-only or a test library).
+  3. Say when they are next to the QN85C for the spike.
+- Next:
+  - If the user approved F-DEV-001 and is next to the TV: run the spike with the
+    `on-device-check` skill, starting from its "Agent prep" section (`tools/device-spike/TvWs.java`).
+  - Otherwise: get F-TV-001 approved, then implement its automated part against the fake TV.
+  - Mark F-FND-005 `done` as soon as the user confirms AC4.
+- Open: F-FND-004 Q1 (should YAML and type errors in `config.yml` be reported by the tools?
+  Today the server fails to start and `init.sh` shows the error).
 
 ## Session log
 
@@ -19,6 +29,11 @@ Newest first, 3–6 lines per session.
 
 ### 2026-12-20, session 1 (kickoff)
 
+- E0 implemented and verified (F-FND-001..004 `done`, F-FND-005 waits for the Claude Desktop
+  check). The spec review led to these fixes: one bad host no longer fails `tv_status`; a stray
+  `./application.yml` can no longer break stdout; the spec text now matches the code.
+- Drafted F-DEV-001 (spike matrix) and F-TV-001..009 (E1). More read-only probes found that the
+  QN85C browser id is `3202010022079` and that the DIAL `Application-URL` is `/ws/app/`.
 - Interview: Windows/macOS/Linux, Gradle + JDK 25 (installed Temurin 25.0.5.1 on the owner's Mac),
   three TVs found on the LAN (QN85C is the bedroom default), jar now and Docker later (stage 3),
   TMDB deferred, no Russian-language content, commits to `main`.

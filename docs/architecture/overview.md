@@ -73,13 +73,15 @@ Spring so they can be tested fast and reused by a future CLI.
 | App status | `GET http://<tv>:8001/api/v2/applications/{appId}` → `running`, `visible` | Measured on QN85C for Netflix and YouTube |
 | Launch / close app | `POST` / `DELETE` same path | Library source; on-device check in E2 |
 | Remote control, launch events, text input | `wss://<tv>:8002/api/v2/channels/samsung.remote.control?name=<base64>&token=<token>`; methods `ms.remote.control`, `ms.channel.emit` (`ed.apps.launch`), `SendInputString`/`SendInputEnd` | Library source (samsungtvws 3.0.7); first connection shows a pairing prompt |
-| DIAL | `http://<tv>:8080/ws/apps/<Name>` (`GET` state, `POST` launch with body) | `GET` measured for Netflix and YouTube on QN85C |
+| DIAL | `http://<tv>:8080/ws/app/<Name>` (the `Application-URL`; `/ws/apps/<Name>` answers the same), `GET` state, `POST` launch with body | `GET` measured for Netflix and YouTube on QN85C; `POST` in E2 |
+| Browser | `ed.apps.launch` with the browser app id and the URL as `metaTag`; id `3202010022079` on the QN85C (`org.tizen.browser` is 404 there) | Id measured on QN85C; launch in E2 |
 | Power on | Wake-on-LAN magic packet to the TV MAC, UDP 9, subnet broadcast | On-device check in E2 (the TVs are on Wi-Fi) |
 
 The TVs present a self-signed TLS certificate (`CN=SmartViewSDK`, issuer "SmartViewSDK Root
-Ceritificate Authority", valid to 2036). Trust is scoped to TV connections only; the E1 pairing
-spec decides the exact trust rule. Certificate checking is never disabled globally, because the
-same JVM talks to TMDB.
+Ceritificate Authority", valid to 2036). Trust is scoped to TV connections only: trust on first
+use of the certificate's SHA-256 fingerprint, recorded next to the token (F-TV-001, TV-PAIR-R5,
+draft). Certificate checking is never disabled globally, because the same JVM will talk to other
+HTTPS services.
 
 ## Configuration and files (ADR-0006)
 

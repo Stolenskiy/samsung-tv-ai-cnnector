@@ -1,6 +1,6 @@
 # F-FND-003: Repo checks: backlog schema, spec links, requirement IDs
 
-- Status: approved
+- Status: implemented
 - Approval: approved-by: user, 2026-12-20
 - Epic: E0-foundation · Depends on: F-FND-001
 - Parent docs: ADR-0005, `AGENTS.md` (working rules), skill `write-spec`
@@ -61,6 +61,7 @@ checks run on every OS, so they are JUnit tests in the `repo-checks` module, par
 
 ## Changelog
 
+- 2026-12-20: implemented; verify green.
 - 2026-12-20: plan step 1 changed: fixtures are built in a temporary directory instead of
   `src/test/resources/fixtures/`, because R6 scans all of `*/src/test/**` and would report the
   fixture's deliberately undefined IDs. No requirement changed.

@@ -1,6 +1,6 @@
 # F-FND-004: stdio MCP server skeleton with `tv_status` for several TVs
 
-- Status: approved
+- Status: implemented
 - Approval: approved-by: user, 2026-12-20
 - Epic: E0-foundation · Depends on: F-FND-002
 - Parent docs: `docs/product/vision.md` (S5, S7, C3, C5, C7), ADR-0003, ADR-0006, ADR-0007,
@@ -110,6 +110,7 @@ Server:
 
 ## Changelog
 
+- 2026-12-20: implemented; verify green.
 - 2026-12-20: refinements after the spec review, matching the implementation: R2 (decoded TV
   name), R3 (retry after any failed attempt), R4 (`rest-port` range; YAML and type errors are not
   covered, Q1), R5 (ambiguous match asks for the id). A malformed host is reported for that TV
