@@ -40,6 +40,11 @@ valid 2016-09-21 to 2036-09-21, SHA-256
 The 2024 and 2025 TVs in the house present a different, shared certificate (see `other-tvs.md`),
 so the certificate identifies the generation, not the device.
 
+JDK 25 client check (2026-12-20, F-TV-001, read-only `GET /api/v2/` on 8002 with a trust manager
+like `TvCertificateTrust`): HTTP 200 over TLSv1.3 `TLS_AES_256_GCM_SHA384`; the TV sends a chain
+of 2 (leaf + SmartViewSDK CA); the leaf is RSA, `SHA256withRSA`, and its SHA-256 equals the one
+above. So the JDK accepts the TV's TLS, and the pin applies to the leaf certificate.
+
 ## App status over REST (2026-12-20, `GET /api/v2/applications/{id}`)
 
 | App id | Result |
@@ -61,9 +66,29 @@ known app ids. Evidence so far: at 2026-12-20 18:40 the Browser was `running: tr
 visible: true` while Netflix and YouTube were `running: true, visible: false`: one visible app
 at a time. What the screen showed was not confirmed by the user, so this stays a hypothesis.
 
+## Pairing with `tv_pair` (2026-12-20, F-TV-001 AC6, with the user at the TV)
+
+Method: the built `tv-agent.jar` over stdio, `tv_pair` for `qn85c`, port 8002, client name
+`TV Agent`. Before: `tv_status` reported `powerState: on`, `paired: false`; the spike pairing rows
+(DEV-PAIR) had not run, so the TV had not seen this client name before. Firmware: not read.
+
+| Step | Call | Tool result | What the user saw |
+|---|---|---|---|
+| 1 | `tv_pair` (no token stored) | `PAIRED` after 4.8 s; token and certificate fingerprint stored | A prompt from "TV Agent" over the current picture; pressed Allow |
+| 2 | `tv_pair` again, no `reset` | `PAIRED` after 1.5 s: "the TV accepted the stored token without a prompt" | No prompt, nothing changed |
+
+- The first time (no token), the QN85C shows the prompt; after Allow it sends the token, and the
+  stored token later connects silently. This answers F-TV-001 Q4 for a client name the TV did not know.
+- Timing: the user said the prompt appeared about 20 s after the spoken "starting" message.
+  That message was relayed by voice and lagged behind the real call start. The tool returned
+  `PAIRED` 4.8 s after the call started, and the TV sends the token only after Allow, so the
+  prompt and Allow both fell within those 4.8 s. The 20 s is relay lag, not TV latency.
+- Not covered: Deny, timeout, and port 8001 (DEV-PAIR-R3, R4). The spike tool `TvWs` was not
+  used, so the matrix rows stay open.
+
 ## Open questions for the E2 spike
 
-Pairing and token reuse, Wake-on-LAN over Wi-Fi from standby, each launch-ladder step for Netflix
+Pairing deny and port 8001 (prompt and token reuse: see the pairing section above), Wake-on-LAN over Wi-Fi from standby, each launch-ladder step for Netflix
 and YouTube, URL opening in the browser (`3202010022079`), text input, MEGOGO and Sweet.tv app
 ids, power off. The test matrix is in
 `docs/specs/device-spike/F-DEV-001-qn85c-test-matrix.md`.

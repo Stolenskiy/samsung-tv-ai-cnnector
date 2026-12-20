@@ -40,6 +40,7 @@ of version control.
 # ~/.tv-agent/config.yml (example addresses; find yours in the router or the TV's network menu)
 tv-agent:
   status-timeout: 3s            # optional; how long tv_status waits for a TV
+  pairing-timeout: 30s          # optional; how long tv_pair waits for you to accept the prompt
   tvs:
     - id: qn85c                 # short id used in tool calls and logs
       name: Samsung QN85C 65    # free text
@@ -47,6 +48,7 @@ tv-agent:
       host: 192.0.2.10          # IP address of the TV
       mac: "00:00:5E:00:53:01"  # Wi-Fi or Ethernet MAC, for Wake-on-LAN
       default: true             # used when you don't name a TV
+      # rest-port: 8001         # optional; ws-port: 8002 (the TV's secure remote-control port)
     - id: living-room
       name: Samsung 55
       host: 192.0.2.11
@@ -57,6 +59,16 @@ Environment variables override single settings, for example `TV_AGENT_STATUS_TIM
 
 Find a TV's address and model without pairing: `curl http://<tv-ip>:8001/api/v2/` returns its
 device info. `./scripts/init.sh` prints the status of every configured TV.
+
+## Pair with a TV
+
+Keys, app launch and text input need pairing once per TV. Ask Claude, for example "Pair with the
+bedroom TV" (tool `tv_pair`). The TV shows an allow/deny prompt for "TV Agent": accept it with the
+remote within the pairing timeout (30 seconds unless `pairing-timeout` is set). The token and the
+TV certificate's fingerprint are stored in `TV_AGENT_HOME/secrets/tv-<tv id>.token` (owner-only). `tv_status` shows `paired` for each TV.
+If you denied the prompt, allow "TV Agent" in the TV's Device Connection Manager (Settings >
+General > External Device Manager) and pair again. After a TV is replaced or reset, pairing reports
+`CERTIFICATE_CHANGED`; pair again with `reset: true`.
 
 ## Register in Claude Desktop
 

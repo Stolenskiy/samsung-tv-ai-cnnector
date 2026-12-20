@@ -2,30 +2,38 @@
 
 ## Current state
 
-Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff).
+Rewritten by every session. Last update: 2026-12-20 (end of session 1, kickoff + F-TV-001).
 
-- Works: E0 is done (F-FND-001..005). `./scripts/verify.sh` is green, with 60 tests: about 1 s
-  warm and 11 s on a full rerun without the build cache. `./scripts/init.sh` builds
-  `mcp-server/build/libs/tv-agent.jar` (stdio MCP server, tool `tv_status`, read-only, several
-  TVs). It starts in about 1.2 s and its smoke check reached all three TVs. The user asked for
-  the TV status in Claude Code CLI and got the QN85C. The Stop hook is registered.
+- Works: E0 is done (F-FND-001..005). F-TV-001 is implemented: tool `tv_pair`, `paired` in
+  `tv_status`, pairings in `TV_AGENT_HOME/secrets/tv-<id>.token` (owner-only), TV certificate pinned
+  per connection (trust on first use), `TvChannels` as the only gate to the remote channel. The
+  fake TV serves a JDK-only TLS WebSocket channel. `./scripts/verify.sh` is green with 85 tests.
 - Broken: nothing known.
-- Approved on 2026-12-20: F-DEV-001 (spike) and F-TV-001..009 (E1). For F-TV-001 Q2 the user
-  chose a JDK-only fake WebSocket server.
-- Waiting for the user: to be next to the QN85C for the spike.
+- Waiting for the user, at the QN85C: F-TV-001 AC6 (accept the "TV Agent" prompt once; a second
+  `tv_pair` must connect without a prompt), and the F-DEV-001 spike.
 - Next:
-  - If the user is next to the TV: run F-DEV-001 with the `on-device-check` skill. First do the
-    "Agent" list under "Preconditions" in
-    `docs/specs/device-spike/F-DEV-001-qn85c-test-matrix.md`: write and commit
-    `tools/device-spike/TvWs.java`.
-  - Otherwise: implement F-TV-001 (pairing) against the fake TV. E1 features can be built before
-    the spike; their on-device checks then wait in `awaiting-device-check`.
-- Done after the approvals: F-FND-004 Q1. A broken `config.yml` (bad YAML, wrong types) is now
-  reported by `tv_status` instead of stopping the server (ADR-0009).
+  - If the user is at the TV: F-TV-001 AC6 with the `on-device-check` skill. Announce the prompt
+    first. Run `tv_pair` through the jar or Claude Code with the real config. The token goes to
+    `~/.tv-agent/secrets/tv-qn85c.token`, which agents must not read. Spec Q5 (revoked token)
+    can be checked in the same visit. Then F-DEV-001.
+  - Otherwise: F-TV-002 (Wake-on-LAN), then F-TV-004. F-TV-003, 005, 006 and 007 wait until
+    F-TV-001 is `done`.
 
 ## Session log
 
 Newest first, 3–6 lines per session.
+
+### 2026-12-20, session 1 (continued: F-FND-004 Q1, F-TV-001)
+
+- F-FND-004 Q1: the server reads `config.yml` itself (ADR-0009). Bad YAML or wrong types are
+  reported by `tv_status` instead of stopping the server.
+- F-TV-001 is implemented against the fake TV: JDK-only RFC 6455 server over TLS with `keytool`
+  certificates, a scoped `X509ExtendedTrustManager` (Q3 answered), token store, `tv_pair`.
+- A read-only HTTPS GET on the QN85C's port 8002 showed that JDK 25 accepts its TLS (TLSv1.3,
+  RSA leaf, chain of 2). A test that logged the token on purpose turned both AC5 tests red.
+- The spec review found gaps: a grant without a token counted as paired, an untested close path,
+  the AC5 scan was too narrow, and a name clash with `tmdb.token`. All are fixed, and my unchecked
+  `ms.channel.timeOut` claim is gone (samsungtvws has no such event).
 
 ### 2026-12-20, session 1 (kickoff)
 

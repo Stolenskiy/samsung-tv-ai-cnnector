@@ -20,7 +20,8 @@ public record TvStatusReport(String configFile, List<String> configProblems, Str
 
     /**
      * Status of one TV (TV-STATUS-R2). Device fields are present only when reachable; reason and
-     * hint only when not.
+     * hint only when not. {@code paired} comes from the token store (TV-PAIR-R9); it is absent when
+     * the store cannot be read.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record TvStatus(
@@ -29,6 +30,7 @@ public record TvStatusReport(String configFile, List<String> configProblems, Str
             List<String> rooms,
             @JsonProperty("default") boolean isDefault,
             boolean reachable,
+            Boolean paired,
             String reason,
             String hint,
             Long responseTimeMs,

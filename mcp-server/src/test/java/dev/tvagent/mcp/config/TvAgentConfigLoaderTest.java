@@ -32,11 +32,12 @@ class TvAgentConfigLoaderTest {
     }
 
     @Test
-    @DisplayName("FND-MCP-R3: a valid file binds every TV field; no problems")
+    @DisplayName("FND-MCP-R3, TV-PAIR-R4: a valid file binds every field, pairing-timeout and ws-port included")
     void validFile() throws IOException {
         final LoadedConfig loaded = TvAgentConfigLoader.load(environment(Map.of()), config("""
                 tv-agent:
                   status-timeout: 2s
+                  pairing-timeout: 45s
                   tvs:
                     - id: qn85c
                       name: Samsung QN85C
@@ -44,12 +45,14 @@ class TvAgentConfigLoaderTest {
                       host: 192.0.2.10
                       mac: "00:00:5E:00:53:01"
                       rest-port: 8001
+                      ws-port: 8443
                       default: true
                 """));
         assertThat(loaded.problems()).isEmpty();
         assertThat(loaded.properties().statusTimeout()).isEqualTo(Duration.ofSeconds(2));
+        assertThat(loaded.properties().pairingTimeout()).isEqualTo(Duration.ofSeconds(45));
         assertThat(loaded.properties().tvs()).containsExactly(new TvAgentProperties.Tv("qn85c", "Samsung QN85C",
-                java.util.List.of("bedroom", "спальня"), "192.0.2.10", "00:00:5E:00:53:01", 8001, true));
+                java.util.List.of("bedroom", "спальня"), "192.0.2.10", "00:00:5E:00:53:01", 8001, 8443, true));
     }
 
     @Test
@@ -58,6 +61,7 @@ class TvAgentConfigLoaderTest {
         final LoadedConfig loaded = TvAgentConfigLoader.load(environment(Map.of()), home.resolve("config.yml"));
         assertThat(loaded.problems()).isEmpty();
         assertThat(loaded.properties().tvs()).isEmpty();
+        assertThat(loaded.properties().pairingTimeout()).isEqualTo(Duration.ofSeconds(30));
         assertThat(loaded.properties().statusTimeout()).isEqualTo(Duration.ofSeconds(3));
     }
 

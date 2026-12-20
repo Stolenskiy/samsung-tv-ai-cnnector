@@ -2,8 +2,11 @@ package dev.tvagent.mcp.tools;
 
 import dev.tvagent.mcp.config.TvAgentHome;
 import dev.tvagent.mcp.config.TvAgentProperties;
+import dev.tvagent.mcp.tv.TvChannels;
 import dev.tvagent.mcp.tv.TvRegistry;
+import dev.tvagent.tv.RemoteChannel;
 import dev.tvagent.tv.StatusProbe;
+import dev.tvagent.tv.TokenStore;
 import dev.tvagent.tvfake.FakeTv;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,13 +26,15 @@ class TvStatusToolsTest {
     Path home;
 
     private TvStatusTools tools(final TvAgentProperties.Tv... tvs) {
-        final TvAgentProperties properties = new TvAgentProperties(List.of(tvs), TIMEOUT);
-        return new TvStatusTools(new TvRegistry(dev.tvagent.mcp.config.LoadedConfig.of(properties)), new StatusProbe(TIMEOUT), new TvAgentHome(home.toString()));
+        final TvAgentProperties properties = new TvAgentProperties(List.of(tvs), TIMEOUT, null);
+        final TvAgentHome tvAgentHome = new TvAgentHome(home.toString());
+        return new TvStatusTools(new TvRegistry(dev.tvagent.mcp.config.LoadedConfig.of(properties)), new StatusProbe(TIMEOUT),
+                tvAgentHome, new TvChannels(new TokenStore(tvAgentHome.secretsDir()), new RemoteChannel(TIMEOUT, TIMEOUT)));
     }
 
     private static TvAgentProperties.Tv tv(final String id, final FakeTv fake, final boolean isDefault,
                                            final String... rooms) {
-        return new TvAgentProperties.Tv(id, id + " name", List.of(rooms), fake.host(), null, fake.restPort(), isDefault);
+        return new TvAgentProperties.Tv(id, id + " name", List.of(rooms), fake.host(), null, fake.restPort(), 8002, isDefault);
     }
 
     @Test
@@ -85,7 +90,7 @@ class TvStatusToolsTest {
     @DisplayName("TV-STATUS-R4: a TV with a malformed host is reported and the other TVs still are")
     void malformedHostDoesNotHideOtherTvs() {
         try (FakeTv fake = FakeTv.builder().start()) {
-            final TvAgentProperties.Tv bad = new TvAgentProperties.Tv("bad", "Bad", List.of(), "bad host", null, 8001, false);
+            final TvAgentProperties.Tv bad = new TvAgentProperties.Tv("bad", "Bad", List.of(), "bad host", null, 8001, 8002, false);
             final TvStatusReport report = tools(tv("good", fake, true), bad).tvStatus(null);
             assertThat(report.tvs()).extracting(TvStatusReport.TvStatus::id, TvStatusReport.TvStatus::reachable)
                     .containsExactly(org.assertj.core.groups.Tuple.tuple("good", true),
@@ -143,6 +148,25 @@ class TvStatusToolsTest {
             assertThat(report.configProblems()).containsExactly("More than one TV is marked default: a, b.");
             assertThat(report.tvs()).isEmpty();
             assertThat(fake.requests()).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("TV-PAIR-R9: paired comes from the token store; an unreadable pairing file leaves it out "
+            + "and the status is still reported")
+    void pairedFromStore() throws java.io.IOException {
+        try (FakeTv fake = FakeTv.builder().start()) {
+            final TvStatusTools tools = tools(tv("qn85c", fake, true), tv("neo", fake, false));
+            final Path secrets = home.resolve("secrets");
+            java.nio.file.Files.createDirectories(secrets);
+            java.nio.file.Files.writeString(secrets.resolve("tv-qn85c.token"),
+                    "token=11112222\ncertificate-sha256=" + "ab".repeat(32) + "\n");
+            java.nio.file.Files.writeString(secrets.resolve("tv-neo.token"), "token=\\u12\n");
+            final TvStatusReport report = tools.tvStatus(null);
+            assertThat(report.tvs()).extracting(TvStatusReport.TvStatus::id, TvStatusReport.TvStatus::reachable,
+                    TvStatusReport.TvStatus::paired).containsExactly(
+                    org.assertj.core.groups.Tuple.tuple("qn85c", true, true),
+                    org.assertj.core.groups.Tuple.tuple("neo", true, null));
         }
     }
 }

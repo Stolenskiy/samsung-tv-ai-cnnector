@@ -1,6 +1,6 @@
 # F-TV-001: Pairing and per-TV token storage
 
-- Status: approved
+- Status: implemented
 - Approval: approved-by: user, 2026-12-20
 - Epic: E1-tv-control · Depends on: F-FND-004
 - Parent docs: `docs/product/vision.md` (S5, S7; C3, C4), ADR-0006,
@@ -21,15 +21,17 @@ explicit: a prompt must never appear by surprise while someone is watching.
 ## Requirements
 
 - **TV-PAIR-R1** The client shall open the channel at
-  `wss://<host>:<wsPort>/api/v2/channels/samsung.remote.control` (default port 8002) with `name`
+  `wss://<host>:<wsPort>/api/v2/channels/samsung.remote.control` (per-TV setting `ws-port`,
+  default 8002) with `name`
   set to the base64 of `TV Agent` and, when a token is stored for the TV, `token=<token>`.
 - **TV-PAIR-R2** When the TV sends `ms.channel.connect` with `data.token`, the client shall store
   the token for that TV id, replacing any older one, before it reports success.
 - **TV-PAIR-R3** If the TV sends `ms.channel.unauthorized` or closes the connection before
-  `ms.channel.connect`, then the client shall report `UNAUTHORIZED` with the hint to accept the
+  `ms.channel.connect` (Close frame or a dropped connection), or lets the client in without
+  ever issuing a token, then the client shall report `UNAUTHORIZED` with the hint to accept the
   prompt on the TV or allow "TV Agent" in Device Connection Manager.
 - **TV-PAIR-R4** If no `ms.channel.connect` arrives within the pairing timeout (default 30 s,
-  configurable), then the client shall close the connection and report `TIMEOUT`, saying that
+  setting `tv-agent.pairing-timeout`), then the client shall close the connection and report `TIMEOUT`, saying that
   the prompt may still be on the screen.
 - **TV-PAIR-R5** The client shall trust a TV certificate only on connections to that configured
   TV: on the first successful pairing it records the certificate's SHA-256 fingerprint next to
@@ -41,13 +43,17 @@ explicit: a prompt must never appear by surprise while someone is watching.
 - **TV-PAIR-R7** The MCP tool `tv_pair` (arguments: optional `tv`, optional `reset`) shall start
   pairing with the resolved TV (without a token when none is stored or `reset` is true), tell
   Claude to ask the user to accept the prompt on that TV, and return `PAIRED`, `UNAUTHORIZED`,
-  `TIMEOUT` or `UNREACHABLE`.
+  `TIMEOUT` or `UNREACHABLE` (also `CERTIFICATE_CHANGED` per R6, and `NOT_STARTED` when the
+  configuration has problems or no TV matches, as `tv_status` does per FND-MCP-R4/R5).
 - **TV-PAIR-R8** While no token is stored for a TV, every tool that needs the channel shall
   return `NOT_PAIRED` (telling Claude to call `tv_pair` first) instead of opening a connection.
 - **TV-PAIR-R9** `tv_status` shall report `paired: true|false` for each TV from the token store,
-  without opening a WebSocket (TV-STATUS-R6 stays true).
-- **TV-TOKEN-R1** The token store shall keep one file per TV id in `TV_AGENT_HOME/secrets/`,
-  created with owner-only permissions where the file system supports POSIX permissions.
+  without opening a WebSocket (TV-STATUS-R6 stays true). When the token store cannot be read for
+  a TV, `paired` is left out for that TV and the rest of the status is still reported.
+- **TV-TOKEN-R1** The token store shall keep one file per TV id in `TV_AGENT_HOME/secrets/`
+  (`tv-<id>.token`, Java properties `token` and `certificate-sha256`; the prefix keeps TV files
+  apart from other secrets such as ADR-0006's `tmdb.token`), created with owner-only
+  permissions where the file system supports POSIX permissions.
 - **TV-TOKEN-R2** Tokens shall never appear in logs, tool results, exception messages or stdout;
   logs say only whether a token exists.
 - **TV-TOKEN-R3** If a TV id contains characters other than letters, digits, `-` and `_`, then
@@ -62,8 +68,9 @@ explicit: a prompt must never appear by surprise while someone is watching.
   `TIMEOUT` (with a shortened timeout); the stored token is unchanged.
 - **AC3** (TV-PAIR-R5, R6): a second fake TV certificate with another fingerprint is refused with
   `CERTIFICATE_CHANGED`; an HTTPS call to another host in the same JVM still uses default trust.
-- **AC4** (TV-PAIR-R8): with no token, a channel-using tool returns `NOT_PAIRED` and the fake TV
-  sees no WebSocket connection.
+- **AC4** (TV-PAIR-R8): with no token, the channel gate that every channel-using tool goes
+  through (`TvChannels.open`) returns `NotPaired` and the fake TV sees no WebSocket connection.
+  Each channel tool's own spec tests its `NOT_PAIRED` result (F-TV-003 AC4, F-TV-006, 007, 008).
 - **AC5** (TV-TOKEN-R2): a test scans the log output of AC1–AC4 for the fake token value and
   finds none.
 - **AC6** (on device): the user accepts the prompt on the QN85C once; a second `tv_pair` without
@@ -83,10 +90,20 @@ explicit: a prompt must never appear by surprise while someone is watching.
   `keytool` at test start. No new dependency; FND-FAKE-R6 is unchanged.
 - Q4: After the spike, the TV may already know the client name `TV Agent`. With "Access
   Notification: First Time Only" it may then grant a token without a prompt. AC6 records
-  whatever happens (DEV-PAIR-R2 shows the behaviour first).
-- Q3: Custom trust in `java.net.http` without a global hostname-verification switch: a scoped
-  `X509ExtendedTrustManager` that checks the fingerprint is expected to work; confirm in the
-  first implementation task. (research)
+  whatever happens (DEV-PAIR-R2 shows the behaviour first). Answered 2026-12-20 (AC6,
+  `docs/device/qn85c.md`): the spike had not run, and the first `tv_pair` without a token showed
+  the prompt; the user pressed Allow.
+- Q3 (answered 2026-12-20): custom trust in `java.net.http` works without a global
+  hostname-verification switch. A per-connection `X509ExtendedTrustManager` that checks the
+  fingerprint is also responsible for host-name checks and skips them; the pairing tests connect
+  to `127.0.0.1` with a `CN=SmartViewSDK` certificate, and default trust in the same JVM still
+  rejects it. A read-only HTTPS `GET` on the QN85C's port 8002 with such a trust manager got
+  HTTP 200 over TLSv1.3 (`docs/device/qn85c.md`).
+
+- Q5: When a stored token has been revoked on the TV (Device Connection Manager), does a channel
+  connection with that token show the prompt again? If it does, a channel tool could cause a
+  prompt that nobody announced (Context). The code waits 5 s and closes; the user's AC6 session
+  can check it by deleting "TV Agent" on the TV and calling `tv_pair` without `reset`. (device)
 
 ## Verification
 
@@ -103,6 +120,27 @@ explicit: a prompt must never appear by surprise while someone is watching.
 
 ## Changelog
 
+- 2026-12-20: AC6 passed on the QN85C (`docs/device/qn85c.md`, "Pairing with `tv_pair`"):
+  prompt, Allow, `PAIRED`; the second `tv_pair` without `reset` connected with the stored token
+  and the user saw no prompt. Q4 answered. No change to requirements or the fake TV.
+- 2026-12-20: implemented (AC1–AC5 automated; AC6 waits for the user at the TV). Changes from the
+  independent review, with the reasons:
+  - R3 now names the dropped connection and a grant without a token. Both end before the client
+    has a token, so neither can count as paired; otherwise R8 would let tools connect without a
+    token and risk a prompt.
+  - R7 names the two extra outcomes the tool needs (`CERTIFICATE_CHANGED` from R6, `NOT_STARTED`
+    like `tv_status`).
+  - R9 says what happens when the store cannot be read.
+  - R1, R4 and TOKEN-R1 name the settings and the file (`tv-` prefix, to avoid a clash with
+    `tmdb.token`).
+  - AC4 is checked at the channel gate, because no channel tool exists yet; F-TV-003 AC4,
+    TV-BROWSER-R4, TV-TEXT-R4 and TV-APPID-R4 test the tools.
+  - Q3 answered, Q5 added.
+  - An earlier draft of this line said that samsungtvws handles an `ms.channel.timeOut` event.
+    That was wrong: its `event.py` has no such event, and any event other than connect or
+    unauthorized fails its handshake. The mapping was removed; the deadline alone gives `TIMEOUT`.
+  - A token the TV renews on a later connection (samsungtvws stores `data.token` whenever present)
+    replaces the stored one.
 - 2026-12-20: approved by the user; Q2 decided: JDK-only WebSocket server in the fake.
 - 2026-12-20: Q2 now names FND-FAKE-R6 and ADR-0008; added Q4, because the spike token is kept
   apart (F-DEV-001) and the TV may remember the client name.

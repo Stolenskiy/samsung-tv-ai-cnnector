@@ -14,7 +14,6 @@ import org.springframework.core.io.FileSystemResource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,7 +27,6 @@ public final class TvAgentConfigLoader {
 
     private static final String PREFIX = "tv-agent";
     private static final int MAX_MESSAGE = 600;
-    private static final Duration DEFAULT_STATUS_TIMEOUT = Duration.ofSeconds(3);
 
     private TvAgentConfigLoader() {
     }
@@ -54,19 +52,19 @@ public final class TvAgentConfigLoader {
         }
     }
 
-    /** No TVs; the status timeout still comes from the environment when it binds there. */
+    /** No TVs; the timeouts still come from the environment when they bind there. */
     private static LoadedConfig failed(final ConfigurableEnvironment environment, final String problem) {
-        return new LoadedConfig(new TvAgentProperties(List.of(), statusTimeoutFromEnvironment(environment)),
-                List.of(problem));
+        return new LoadedConfig(timeoutsFromEnvironment(environment), List.of(problem));
     }
 
-    private static Duration statusTimeoutFromEnvironment(final ConfigurableEnvironment environment) {
+    private static TvAgentProperties timeoutsFromEnvironment(final ConfigurableEnvironment environment) {
         final Binder binder = new Binder(ConfigurationPropertySources.get(environment),
                 new PropertySourcesPlaceholdersResolver(environment));
         try {
-            return binder.bindOrCreate(PREFIX, TvAgentProperties.class).statusTimeout();
+            final TvAgentProperties bound = binder.bindOrCreate(PREFIX, TvAgentProperties.class);
+            return new TvAgentProperties(List.of(), bound.statusTimeout(), bound.pairingTimeout());
         } catch (final BindException e) {
-            return DEFAULT_STATUS_TIMEOUT;
+            return new TvAgentProperties(List.of(), null, null);
         }
     }
 

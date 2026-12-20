@@ -2,6 +2,7 @@ package dev.tvagent.mcp.tv;
 
 import dev.tvagent.mcp.config.LoadedConfig;
 import dev.tvagent.mcp.config.TvAgentProperties;
+import dev.tvagent.tv.TokenStore;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -119,7 +120,7 @@ public class TvRegistry {
                 .collect(Collectors.joining(", ")) + ".";
     }
 
-    // Implements: FND-MCP-R4
+    // Implements: FND-MCP-R4, TV-TOKEN-R3
     private static List<String> validate(final List<TvAgentProperties.Tv> tvs) {
         final List<String> found = new ArrayList<>();
         final Set<String> ids = new HashSet<>();
@@ -128,6 +129,8 @@ public class TvRegistry {
             final String label = isBlank(tv.id()) ? "TV #" + (i + 1) : "TV '" + tv.id() + "'";
             if (isBlank(tv.id())) {
                 found.add(label + " has no id.");
+            } else if (!TokenStore.isValidId(tv.id())) {
+                found.add(label + ": the id may contain only letters, digits, '-' and '_' (it names the token file).");
             } else if (!ids.add(normalize(tv.id()))) {
                 found.add("Duplicate TV id '" + tv.id() + "'.");
             }
@@ -136,6 +139,9 @@ public class TvRegistry {
             }
             if (tv.restPort() < 1 || tv.restPort() > 65_535) {
                 found.add(label + " has an invalid rest-port " + tv.restPort() + ".");
+            }
+            if (tv.wsPort() < 1 || tv.wsPort() > 65_535) {
+                found.add(label + " has an invalid ws-port " + tv.wsPort() + ".");
             }
         }
         final List<String> defaults = tvs.stream().filter(TvAgentProperties.Tv::isDefault)

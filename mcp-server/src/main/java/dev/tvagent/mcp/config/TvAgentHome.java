@@ -22,4 +22,9 @@ public class TvAgentHome {
     public Path configFile() {
         return root.resolve("config.yml");
     }
+
+    /** Pairing tokens, one file per TV (TV-TOKEN-R1); agents are denied reading it. */
+    public Path secretsDir() {
+        return root.resolve("secrets");
+    }
 }

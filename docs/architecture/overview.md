@@ -40,14 +40,18 @@ Spring so they can be tested fast and reused by a future CLI.
     (the ladder with a status check after each step), `sendKeys(...)`, `sendText(text)`,
     `openBrowser(url)`, `powerOff()`.
   - `WakeOnLan`: `wake(mac, broadcastAddress)`.
-  - `TokenStore`: `load(tvId)`, `save(tvId, token)`; file implementation under
-    `TV_AGENT_HOME/secrets/`.
+  - `TokenStore`: `load(tvId)`, `save(tvId, pairing)`, where a pairing is the token plus the
+    TV certificate's SHA-256; one file `tv-<id>.token` per TV under `TV_AGENT_HOME/secrets/`.
+  - `RemoteChannel`: `pair(target, stored)` (may show the TV prompt) and `connect(target, stored)`,
+    which returns `NotPaired` without opening a connection when nothing is stored.
   - Results are values with an explicit outcome (`OK`, `UNREACHABLE`, `UNAUTHORIZED`,
     `NOT_INSTALLED`, `TIMEOUT`, …) rather than exceptions, so MCP tools can explain failures to
     Claude in plain words.
 - `mcp-server`
   - `TvRegistry`: the configured TVs; resolves the `tv` argument of a tool by id, name or room
     alias; without it uses the default TV.
+  - `TvChannels`: the only way tools reach a TV's remote channel; pairing stores the result,
+    every other use needs a stored pairing (`NOT_PAIRED` otherwise).
   - Tool classes per area (`TvStatusTools`, later `TvControlTools`, `CatalogTools`,
     `MemoryTools`) annotated with `@McpTool`; each tool call passes through one request-log
     interceptor (E4).
@@ -77,11 +81,12 @@ Spring so they can be tested fast and reused by a future CLI.
 | Browser | `ed.apps.launch` with the browser app id and the URL as `metaTag`; id `3202010022079` on the QN85C (`org.tizen.browser` is 404 there) | Id measured on QN85C; launch in E2 |
 | Power on | Wake-on-LAN magic packet to the TV MAC, UDP 9, subnet broadcast | On-device check in E2 (the TVs are on Wi-Fi) |
 
-The TVs present a self-signed TLS certificate (`CN=SmartViewSDK`, issuer "SmartViewSDK Root
-Ceritificate Authority", valid to 2036). Trust is scoped to TV connections only: trust on first
-use of the certificate's SHA-256 fingerprint, recorded next to the token (F-TV-001, TV-PAIR-R5,
-draft). Certificate checking is never disabled globally, because the same JVM will talk to other
-HTTPS services.
+The TVs present a TLS certificate (`CN=SmartViewSDK`, issued by the private "SmartViewSDK Root
+Ceritificate Authority", valid to 2036) that no public trust store accepts. Trust is scoped to TV
+connections only: trust on first use of the leaf certificate's SHA-256 fingerprint, recorded next
+to the token, through a trust manager in the `SSLContext` of that one connection (F-TV-001,
+TV-PAIR-R5). Certificate checking is never disabled globally, because the same JVM will talk to
+other HTTPS services.
 
 ## Configuration and files (ADR-0006)
 

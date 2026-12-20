@@ -14,11 +14,11 @@ class TvRegistryTest {
 
     private static TvAgentProperties.Tv tv(final String id, final String name, final List<String> rooms,
                                            final boolean isDefault) {
-        return new TvAgentProperties.Tv(id, name, rooms, "192.0.2.1", null, 8001, isDefault);
+        return new TvAgentProperties.Tv(id, name, rooms, "192.0.2.1", null, 8001, 8002, isDefault);
     }
 
     private static TvRegistry registry(final TvAgentProperties.Tv... tvs) {
-        return new TvRegistry(LoadedConfig.of(new TvAgentProperties(List.of(tvs), Duration.ofSeconds(1))));
+        return new TvRegistry(LoadedConfig.of(new TvAgentProperties(List.of(tvs), Duration.ofSeconds(1), null)));
     }
 
     private static final TvAgentProperties.Tv QN85C = tv("qn85c", "Samsung QN85C 65", List.of("bedroom", "Спальня"), true);
@@ -73,12 +73,25 @@ class TvRegistryTest {
         final TvRegistry registry = registry(
                 tv("qn85c", "A", List.of(), true),
                 tv("QN85C", "B", List.of(), true),
-                new TvAgentProperties.Tv(null, "C", List.of(), null, null, 8001, false));
+                new TvAgentProperties.Tv(null, "C", List.of(), null, null, 8001, 8002, false));
         assertThat(registry.problems()).containsExactlyInAnyOrder(
                 "Duplicate TV id 'QN85C'.",
                 "TV #3 has no id.",
                 "TV #3 has no host.",
                 "More than one TV is marked default: qn85c, QN85C.");
         assertThat(registry(QN85C, NEO).problems()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("TV-TOKEN-R3: an id that cannot be a token file name is a configuration problem; ws-port is checked")
+    void reportsUnsafeIdAndWsPort() {
+        final TvRegistry registry = registry(
+                tv("../bedroom", "A", List.of(), true),
+                tv("living room", "B", List.of(), false),
+                new TvAgentProperties.Tv("kids-tv_2", "C", List.of(), "192.0.2.3", null, 8001, 0, false));
+        assertThat(registry.problems()).containsExactlyInAnyOrder(
+                "TV '../bedroom': the id may contain only letters, digits, '-' and '_' (it names the token file).",
+                "TV 'living room': the id may contain only letters, digits, '-' and '_' (it names the token file).",
+                "TV 'kids-tv_2' has an invalid ws-port 0.");
     }
 }

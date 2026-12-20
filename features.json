@@ -100,7 +100,7 @@
       "title": "Pairing and per-TV token storage",
       "epic": "E1-tv-control",
       "spec": "docs/specs/tv-control/F-TV-001-pairing-token-storage.md",
-      "status": "spec-approved",
+      "status": "done",
       "depends_on": [
         "F-FND-004"
       ],
@@ -108,8 +108,8 @@
         "automated": "./gradlew :tv-client:test --tests '*Pairing*' --tests '*TokenStore*' :mcp-server:test --tests '*Pair*'",
         "on_device": "User accepts the pairing prompt on the QN85C once; a second connection opens without a prompt."
       },
-      "passes": false,
-      "notes": "Kickoff fresh-agent check 2026-12-20: verification matches the spec (adds the tv_pair tests)."
+      "passes": true,
+      "notes": "Kickoff fresh-agent check 2026-12-20: verification matches the spec (adds the tv_pair tests). 2026-12-20: implemented; automated verification green (AC1-AC5). 2026-12-20: AC6 confirmed by the user at the QN85C: prompt, Allow, PAIRED; second tv_pair without reset connected with the stored token, no prompt (docs/device/qn85c.md)."
     },
     {
       "id": "F-TV-002",

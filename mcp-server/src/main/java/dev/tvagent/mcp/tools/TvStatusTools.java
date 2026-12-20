@@ -2,17 +2,18 @@ package dev.tvagent.mcp.tools;
 
 import dev.tvagent.mcp.config.TvAgentHome;
 import dev.tvagent.mcp.config.TvAgentProperties;
+import dev.tvagent.mcp.tv.TvChannels;
 import dev.tvagent.mcp.tv.TvRegistry;
 import dev.tvagent.tv.DeviceInfo;
 import dev.tvagent.tv.StatusProbe;
 import dev.tvagent.tv.StatusResult;
-import dev.tvagent.tv.TvTarget;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -29,19 +30,23 @@ public class TvStatusTools {
     private final TvRegistry registry;
     private final StatusProbe probe;
     private final TvAgentHome home;
+    private final TvChannels channels;
 
-    public TvStatusTools(final TvRegistry registry, final StatusProbe probe, final TvAgentHome home) {
+    public TvStatusTools(final TvRegistry registry, final StatusProbe probe, final TvAgentHome home,
+                         final TvChannels channels) {
         this.registry = registry;
         this.probe = probe;
         this.home = home;
+        this.channels = channels;
     }
 
     // Implements: TV-STATUS-R1, TV-STATUS-R7, FND-MCP-R4
     @McpTool(name = "tv_status",
             description = """
                     Shows which of the user's Samsung TVs are configured and reachable on the home network, \
-                    with model, power state and response time. Read-only: it never changes anything on a TV \
-                    and never shows a prompt. Without `tv` it reports every configured TV.""",
+                    with model, power state and response time, and whether TV Agent is paired with each TV \
+                    (`paired`; see tv_pair). Read-only: it never changes anything on a TV and never shows a \
+                    prompt. Without `tv` it reports every configured TV.""",
             annotations = @McpTool.McpAnnotations(title = "TV status", readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false))
     public TvStatusReport tvStatus(
@@ -86,21 +91,32 @@ public class TvStatusTools {
         }
     }
 
-    // Implements: TV-STATUS-R2, TV-STATUS-R4
+    // Implements: TV-STATUS-R2, TV-STATUS-R4, TV-PAIR-R9
     private TvStatusReport.TvStatus statusOf(final TvAgentProperties.Tv tv) {
-        final StatusResult result = probe.probe(new TvTarget(tv.id(), tv.host(), tv.restPort()));
-        LOG.info("tv_status {}: {}", tv.id(), result);
+        final StatusResult result = probe.probe(TvChannels.targetOf(tv));
+        final Boolean paired = pairedOf(tv);
+        LOG.info("tv_status {}: {}, paired: {}", tv.id(), result, paired);
         return switch (result) {
             case StatusResult.Reachable reachable -> {
                 final DeviceInfo info = reachable.info();
-                yield new TvStatusReport.TvStatus(tv.id(), tv.name(), tv.rooms(), tv.isDefault(), true, null, null,
+                yield new TvStatusReport.TvStatus(tv.id(), tv.name(), tv.rooms(), tv.isDefault(), true, paired, null, null,
                         reachable.elapsedMillis(), info.modelName(), info.modelCode(), info.tvName(), info.os(),
                         info.apiVersion(), info.powerState(), info.networkType(), info.tokenAuthSupport());
             }
             case StatusResult.Unreachable unreachable -> new TvStatusReport.TvStatus(tv.id(), tv.name(), tv.rooms(),
-                    tv.isDefault(), false, unreachable.reason() + ": " + unreachable.detail(), hintFor(unreachable.reason()),
+                    tv.isDefault(), false, paired, unreachable.reason() + ": " + unreachable.detail(),
+                    hintFor(unreachable.reason()),
                     unreachable.elapsedMillis(), null, null, null, null, null, null, null, null);
         };
+    }
+
+    private Boolean pairedOf(final TvAgentProperties.Tv tv) {
+        try {
+            return channels.isPaired(tv);
+        } catch (final UncheckedIOException e) {
+            LOG.warn("tv_status {}: {}", tv.id(), e.getMessage());
+            return null;
+        }
     }
 
     private static String hintFor(final StatusResult.Reason reason) {
