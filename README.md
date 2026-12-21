@@ -76,7 +76,8 @@ General > External Device Manager) and pair again. After a TV is replaced or res
 
 Ask Claude, for example "Turn on the bedroom TV" (tool `tv_power_on`). It sends Wake-on-LAN packets
 to the TV's `mac` and waits until the TV reports power state "on" (up to 20 seconds unless
-`power-on-timeout` is set). The TV needs "Power On with Mobile" switched on (see Requirements). A TV
+`power-on-timeout` is set). The TV probably needs "Power On with Mobile" switched on (see
+Requirements; not yet confirmed on our TVs). A TV
 in standby may still answer the network with an empty power state, so `tv_status` showing a TV as
 reachable does not mean it is on. If nothing happens, set `wol-broadcast` to the broadcast address
 of the TV's subnet.

@@ -128,6 +128,16 @@ class TvPowerOnToolsTest {
     }
 
     @Test
+    @DisplayName("AC3 TV-WOL-R3, TV-WOL-R5: no mac with the TV on gives ALREADY_ON (the probe comes first)")
+    void noMacButOn() throws InterruptedException {
+        try (FakeTv fake = FakeTv.builder().powerState("on").wakeOnLan(Duration.ZERO).start()) {
+            final TvPowerOnResult result = tools(tv(fake, null), fake.wolPort(), Duration.ofSeconds(3)).tvPowerOn(null);
+            assertThat(result.status()).isEqualTo(TvPowerOnResult.ALREADY_ON);
+            assertNoPacket(fake);
+        }
+    }
+
+    @Test
     @DisplayName("AC5 TV-WOL-R8: config problems or an unknown tv give NOT_STARTED and no packet")
     void notStarted() throws InterruptedException {
         try (FakeTv fake = FakeTv.builder().powerState("").wakeOnLan(Duration.ZERO).start()) {

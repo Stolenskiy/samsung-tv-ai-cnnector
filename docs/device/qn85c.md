@@ -141,7 +141,9 @@ confirmed right after the second probe that the TV was off with the remote (stan
 had been off is not known.
 
 - HTTP 200 with the full device info, `PowerState: ""` (empty string) both times; `tv_status`
-  reported `reachable: true`, `powerState: ""`.
+  reported `reachable: true`, `powerState: ""`. The `device` object has a `wifiMac` field (value
+  not recorded here). Inferred, not observed: with `networkType: wireless` it is the MAC of the
+  interface a Wake-on-LAN packet must reach; DEV-POWER-R3 checks that a packet to it wakes the TV.
 - When the TV was on (2026-12-20, sections above), `PowerState` was `on`. So an answer on 8001
   does not mean the TV is on; F-TV-002 decides "on" by `PowerState` (spec changelog 2026-12-21).
 - Not covered: whether the TV still answers after 30+ minutes of standby, and the timed

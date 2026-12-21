@@ -34,8 +34,9 @@ long it had been off is not known). When it was on, on 2026-12-20, the same fiel
   first packet as soon as the TV answers with `PowerState` `on`, or `NO_RESPONSE` with what the TV
   answered last (no answer, or the power state it reported) and hints: "Power On with Mobile"
   setting, deep standby on Wi-Fi, wrong MAC, different subnet.
-- **TV-WOL-R5** If the TV has no `mac`, then `tv_power_on` shall return `NOT_CONFIGURED` and say
-  that the MAC is the `wifiMac` field of the TV's device info (read when the TV is on).
+- **TV-WOL-R5** If the TV has no `mac` and the R3 probe did not find it on, then `tv_power_on`
+  shall return `NOT_CONFIGURED` and say that the MAC is the `wifiMac` field of the TV's device
+  info (read when the TV is on).
 - **TV-WOL-R6** The configuration shall accept MACs as `AA:BB:CC:DD:EE:FF` or
   `AA-BB-CC-DD-EE-FF` in any case; any other form is a configuration problem (FND-MCP-R4).
 - **TV-WOL-R7** If the operating system refuses to send the packets, then `tv_power_on` shall
@@ -52,7 +53,8 @@ long it had been off is not known). When it was on, on 2026-12-20, the same fiel
   offline and comes on 2 s after it receives the packet → `ON` with about 2 s; a fake in standby
   (answers with `PowerState` `""`) that comes on after the packet → `ON`; a fake that never comes
   on → `NO_RESPONSE` after the (shortened) limit, saying what it answered last.
-- **AC3** (TV-WOL-R5): no `mac` → `NOT_CONFIGURED`, no packet.
+- **AC3** (TV-WOL-R5): no `mac` → `NOT_CONFIGURED`, no packet; no `mac` with the TV on →
+  `ALREADY_ON`.
 - **AC5** (TV-WOL-R2, R7, R8): a malformed `wol-broadcast` is a config problem; config problems
   or an unknown `tv` → `NOT_STARTED`, no packet; a send the JDK refuses → `SEND_FAILED`.
 - **AC4** (on device): from standby, the QN85C turns on within 15 s after `tv_power_on`.
@@ -90,5 +92,8 @@ long it had been off is not known). When it was on, on 2026-12-20, the same fiel
   `GET /api/v2/` with `PowerState: ""` (read-only probe, standby confirmed by the user;
   `docs/device/qn85c.md`). R2 validates the address, R4 names `power-on-timeout`, R7
   (`SEND_FAILED`) and R8 (`NOT_STARTED`) added, AC2 and AC5 follow. Approved by the user.
+- 2026-12-21: R5 and AC3 say what R3's "first" already implied: the probe runs before the `mac`
+  check, so a TV that is on gives `ALREADY_ON` without a `mac` (spec review). approved-by: agent
+  (refinement, no new product decision).
 - 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).

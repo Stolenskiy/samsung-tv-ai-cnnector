@@ -178,7 +178,7 @@ public final class FakeTv implements AutoCloseable {
         return address.getPort();
     }
 
-    /** Loopback UDP port that receives Wake-on-LAN packets (the real TVs listen on broadcasts to port 9). */
+    /** Loopback UDP port that receives Wake-on-LAN packets (the client sends to port 9 of real TVs, TV-WOL-R1). */
     public int wolPort() {
         if (wolSocket == null) {
             throw new IllegalStateException("Start the fake with Builder.wakeOnLan(...) to receive magic packets");
