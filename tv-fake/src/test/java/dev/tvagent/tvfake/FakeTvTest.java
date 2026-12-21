@@ -7,11 +7,16 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -121,6 +126,54 @@ class FakeTvTest {
                     .containsExactly(
                             org.assertj.core.groups.Tuple.tuple("GET", "/api/v2/", null),
                             org.assertj.core.groups.Tuple.tuple("GET", "/api/v2/applications/123", "x=1"));
+        }
+    }
+
+    @Test
+    @DisplayName("F-TV-002 plan step 2: an offline fake comes on after a magic packet for its wifiMac, not for another MAC")
+    void wakesOnMagicPacket() throws Exception {
+        try (FakeTv tv = FakeTv.builder().device("wifiMac", "00:00:5E:00:53:01").powerState("")
+                .wakeOnLan(Duration.ofMillis(300)).start()) {
+            tv.goOffline();
+            sendTo(tv, magicPacket("00005E005302"));
+            Thread.sleep(600);
+            assertThatThrownBy(() -> get(tv, "/api/v2/")).isInstanceOf(ConnectException.class);
+
+            sendTo(tv, magicPacket("00005E005301"));
+            Thread.sleep(150);
+            assertThatThrownBy(() -> get(tv, "/api/v2/")).as("still booting").isInstanceOf(ConnectException.class);
+            Thread.sleep(600);
+            final JsonNode device = JSON.readTree(get(tv, "/api/v2/").body()).path("device");
+            assertThat(device.path("PowerState").asString()).isEqualTo("on");
+            assertThat(tv.wolPackets()).hasSize(2).allSatisfy(p -> assertThat(p).hasSize(102));
+        }
+    }
+
+    @Test
+    @DisplayName("F-TV-002 plan step 2: a fake in standby (online, PowerState \"\") reports on after a magic packet")
+    void standbyReportsOnAfterMagicPacket() throws Exception {
+        try (FakeTv tv = FakeTv.builder().powerState("").wakeOnLan(Duration.ofMillis(100)).start()) {
+            assertThat(JSON.readTree(get(tv, "/api/v2/").body()).path("device").path("PowerState").asString()).isEmpty();
+            sendTo(tv, magicPacket("00005E005300"));
+            Thread.sleep(500);
+            assertThat(JSON.readTree(get(tv, "/api/v2/").body()).path("device").path("PowerState").asString())
+                    .isEqualTo("on");
+        }
+    }
+
+    private static byte[] magicPacket(final String macHex) {
+        final byte[] mac = HexFormat.of().parseHex(macHex);
+        final byte[] packet = new byte[102];
+        Arrays.fill(packet, 0, 6, (byte) 0xFF);
+        for (int i = 0; i < 16; i++) {
+            System.arraycopy(mac, 0, packet, 6 + i * 6, 6);
+        }
+        return packet;
+    }
+
+    private static void sendTo(final FakeTv tv, final byte[] packet) throws IOException {
+        try (DatagramSocket socket = new DatagramSocket()) {
+            socket.send(new DatagramPacket(packet, packet.length, InetAddress.getLoopbackAddress(), tv.wolPort()));
         }
     }
 }

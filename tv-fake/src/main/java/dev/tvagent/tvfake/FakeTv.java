@@ -7,23 +7,30 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * In-process fake Samsung TV for tests. Imitates the REST endpoints measured on the real TVs
  * (docs/device/qn85c.md) with fictional values, on an ephemeral port. With
- * {@link Builder#remoteChannel} it also serves the TLS WebSocket remote-control channel.
+ * {@link Builder#remoteChannel} it also serves the TLS WebSocket remote-control channel; with
+ * {@link Builder#wakeOnLan} it receives Wake-on-LAN magic packets and comes on after them.
  */
 public final class FakeTv implements AutoCloseable {
 
@@ -104,11 +111,17 @@ public final class FakeTv implements AutoCloseable {
     private final Map<Endpoint, Faults> faults = new EnumMap<>(Endpoint.class);
     private final List<RecordedRequest> requests = new CopyOnWriteArrayList<>();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-    private final HttpServer server;
+    private final InetSocketAddress address;
     private final FakeRemoteChannel channel;
     private final FakeCertificate certificate;
     private final String token;
+    private final Duration bootTime;
+    private final DatagramSocket wolSocket;
+    private final List<byte[]> wolPackets = new CopyOnWriteArrayList<>();
+    private final AtomicBoolean waking = new AtomicBoolean();
+    private volatile HttpServer server;
     private volatile boolean online = true;
+    private volatile boolean closed;
 
     private FakeTv(final Map<String, String> device, final Map<String, App> apps, final Builder builder) {
         this.device = device;
@@ -121,15 +134,34 @@ public final class FakeTv implements AutoCloseable {
         for (final Endpoint endpoint : Endpoint.values()) {
             faults.put(endpoint, new Faults());
         }
+        // Implements: FND-FAKE-R1
+        server = startServer(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+        address = server.getAddress();
+        bootTime = builder.bootTime;
+        if (bootTime == null) {
+            wolSocket = null;
+        } else {
+            try {
+                wolSocket = new DatagramSocket(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+            } catch (final SocketException e) {
+                server.stop(0);
+                throw new UncheckedIOException("Cannot open the fake TV's Wake-on-LAN port", e);
+            }
+            executor.submit(this::receiveMagicPackets);
+        }
+    }
+
+    private HttpServer startServer(final InetSocketAddress bindTo) {
+        final HttpServer started;
         try {
-            // Implements: FND-FAKE-R1
-            server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+            started = HttpServer.create(bindTo, 0);
         } catch (final IOException e) {
             throw new UncheckedIOException("Cannot start the fake TV", e);
         }
-        server.createContext("/", this::handle);
-        server.setExecutor(executor);
-        server.start();
+        started.createContext("/", this::handle);
+        started.setExecutor(executor);
+        started.start();
+        return started;
     }
 
     public static Builder builder() {
@@ -138,12 +170,33 @@ public final class FakeTv implements AutoCloseable {
 
     /** Host the fake listens on (loopback). */
     public String host() {
-        return server.getAddress().getAddress().getHostAddress();
+        return address.getAddress().getHostAddress();
     }
 
-    /** Port of the REST API (the real TV uses 8001). */
+    /** Port of the REST API (the real TV uses 8001); it stays the same while the fake is offline. */
     public int restPort() {
-        return server.getAddress().getPort();
+        return address.getPort();
+    }
+
+    /** Loopback UDP port that receives Wake-on-LAN packets (the real TVs listen on broadcasts to port 9). */
+    public int wolPort() {
+        if (wolSocket == null) {
+            throw new IllegalStateException("Start the fake with Builder.wakeOnLan(...) to receive magic packets");
+        }
+        return wolSocket.getLocalPort();
+    }
+
+    /** Every UDP packet received on {@link #wolPort()} so far, in order, magic or not. */
+    public List<byte[]> wolPackets() {
+        return wolPackets.stream().map(byte[]::clone).toList();
+    }
+
+    /** Changes the {@code PowerState} that device info reports from now on. */
+    public FakeTv powerState(final String value) {
+        synchronized (device) {
+            device.put("PowerState", value);
+        }
+        return this;
     }
 
     /** Port of the TLS remote-control channel (the real TV uses 8002). */
@@ -224,7 +277,7 @@ public final class FakeTv implements AutoCloseable {
     }
 
     /** Stops listening: the port refuses connections from now on, as a TV that is off. */
-    public FakeTv goOffline() {
+    public synchronized FakeTv goOffline() {
         if (online) {
             online = false;
             server.stop(0);
@@ -235,10 +288,83 @@ public final class FakeTv implements AutoCloseable {
         return this;
     }
 
+    /**
+     * Listens again on the same port, as a TV that was turned on. Only the REST API comes back, so a
+     * fake with a remote channel cannot go online again.
+     */
+    public synchronized FakeTv goOnline() {
+        if (channel != null) {
+            throw new IllegalStateException("A fake with a remote channel cannot go online again");
+        }
+        if (closed) {
+            throw new IllegalStateException("The fake is closed");
+        }
+        if (!online) {
+            server = startServer(address);
+            online = true;
+        }
+        return this;
+    }
+
     @Override
     public void close() {
-        goOffline();
+        synchronized (this) {
+            closed = true;
+            goOffline();
+        }
+        if (wolSocket != null) {
+            wolSocket.close();
+        }
         executor.shutdownNow();
+    }
+
+    private void receiveMagicPackets() {
+        final byte[] buffer = new byte[1_024];
+        while (!wolSocket.isClosed()) {
+            final DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+            try {
+                wolSocket.receive(packet);
+            } catch (final IOException e) {
+                return;
+            }
+            final byte[] data = Arrays.copyOf(packet.getData(), packet.getLength());
+            wolPackets.add(data);
+            if (Arrays.equals(data, magicPacket()) && waking.compareAndSet(false, true)) {
+                executor.submit(this::wake);
+            }
+        }
+    }
+
+    /** After the boot time the TV is on: listening, with {@code PowerState} {@code on}. */
+    private void wake() {
+        try {
+            Thread.sleep(bootTime);
+        } catch (final InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        synchronized (this) {
+            if (!closed) {
+                powerState("on");
+                goOnline();
+            }
+        }
+        waking.set(false);
+    }
+
+    /** The magic packet for this fake's {@code wifiMac}: 6 bytes 0xFF, then the MAC 16 times. */
+    private byte[] magicPacket() {
+        final String wifiMac;
+        synchronized (device) {
+            wifiMac = device.get("wifiMac");
+        }
+        final byte[] mac = HexFormat.of().parseHex(wifiMac.replace(":", "").replace("-", ""));
+        final byte[] packet = new byte[6 + 16 * mac.length];
+        Arrays.fill(packet, 0, 6, (byte) 0xFF);
+        for (int i = 0; i < 16; i++) {
+            System.arraycopy(mac, 0, packet, 6 + i * mac.length, mac.length);
+        }
+        return packet;
     }
 
     private void handle(final HttpExchange exchange) throws IOException {
@@ -309,20 +435,23 @@ public final class FakeTv implements AutoCloseable {
 
     // Implements: FND-FAKE-R2
     private String deviceInfoJson() {
-        final String id = device.get("id");
+        final Map<String, String> dev;
+        synchronized (device) {
+            dev = new LinkedHashMap<>(device);
+        }
+        final String id = dev.get("id");
         final String isSupport = Json.object(new LinkedHashMap<>(Map.of(
                 "DMP_available", "true",
-                "TokenAuthSupport", device.get("TokenAuthSupport"),
+                "TokenAuthSupport", dev.get("TokenAuthSupport"),
                 "remote_available", "true")));
         final Map<String, String> top = new LinkedHashMap<>();
         top.put("id", id);
         top.put("isSupport", isSupport);
-        top.put("name", device.get("name"));
+        top.put("name", dev.get("name"));
         top.put("remote", "1.0");
         top.put("type", "Samsung SmartTV");
         top.put("uri", "http://" + host() + ":" + restPort() + "/api/v2/");
-        top.put("version", device.get("apiVersion"));
-        final Map<String, String> dev = new LinkedHashMap<>(device);
+        top.put("version", dev.get("apiVersion"));
         dev.remove("apiVersion");
         dev.put("ip", host());
         return "{\"device\":" + Json.object(dev) + "," + Json.members(top) + "}";
@@ -350,6 +479,7 @@ public final class FakeTv implements AutoCloseable {
         private FakeCertificate certificate = FakeCertificate.FIRST;
         private String token = String.valueOf(10_000_000 + new java.security.SecureRandom().nextInt(90_000_000));
         private Duration promptDelay = Duration.ZERO;
+        private Duration bootTime;
 
         private Builder() {
             device.put("FrameTVSupport", "false");
@@ -425,6 +555,15 @@ public final class FakeTv implements AutoCloseable {
 
         public Builder promptDelay(final Duration value) {
             this.promptDelay = value;
+            return this;
+        }
+
+        /**
+         * Receives Wake-on-LAN packets on a loopback UDP port; {@code bootTime} after a magic packet
+         * for {@code wifiMac} the fake is online with {@code PowerState} {@code on}.
+         */
+        public Builder wakeOnLan(final Duration value) {
+            this.bootTime = value;
             return this;
         }
 

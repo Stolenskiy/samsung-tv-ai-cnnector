@@ -48,6 +48,11 @@ public final class StatusProbe {
         return result;
     }
 
+    /** One request without the retry of {@link #probe}: for polling, where the next poll is the retry. */
+    public StatusResult probeOnce(final TvTarget target) {
+        return attempt(target, System.nanoTime());
+    }
+
     private StatusResult attempt(final TvTarget target, final long start) {
         try {
             // Inside the try: a malformed host must give a result for this TV, not fail the call.
