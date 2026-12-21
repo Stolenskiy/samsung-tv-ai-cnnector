@@ -26,7 +26,7 @@ class TvStatusToolsTest {
     Path home;
 
     private TvStatusTools tools(final TvAgentProperties.Tv... tvs) {
-        final TvAgentProperties properties = new TvAgentProperties(List.of(tvs), TIMEOUT, null);
+        final TvAgentProperties properties = new TvAgentProperties(List.of(tvs), TIMEOUT, null, null);
         final TvAgentHome tvAgentHome = new TvAgentHome(home.toString());
         return new TvStatusTools(new TvRegistry(dev.tvagent.mcp.config.LoadedConfig.of(properties)), new StatusProbe(TIMEOUT),
                 tvAgentHome, new TvChannels(new TokenStore(tvAgentHome.secretsDir()), new RemoteChannel(TIMEOUT, TIMEOUT)));
@@ -34,7 +34,7 @@ class TvStatusToolsTest {
 
     private static TvAgentProperties.Tv tv(final String id, final FakeTv fake, final boolean isDefault,
                                            final String... rooms) {
-        return new TvAgentProperties.Tv(id, id + " name", List.of(rooms), fake.host(), null, fake.restPort(), 8002, isDefault);
+        return new TvAgentProperties.Tv(id, id + " name", List.of(rooms), fake.host(), null, null, fake.restPort(), 8002, isDefault);
     }
 
     @Test
@@ -90,7 +90,7 @@ class TvStatusToolsTest {
     @DisplayName("TV-STATUS-R4: a TV with a malformed host is reported and the other TVs still are")
     void malformedHostDoesNotHideOtherTvs() {
         try (FakeTv fake = FakeTv.builder().start()) {
-            final TvAgentProperties.Tv bad = new TvAgentProperties.Tv("bad", "Bad", List.of(), "bad host", null, 8001, 8002, false);
+            final TvAgentProperties.Tv bad = new TvAgentProperties.Tv("bad", "Bad", List.of(), "bad host", null, null, 8001, 8002, false);
             final TvStatusReport report = tools(tv("good", fake, true), bad).tvStatus(null);
             assertThat(report.tvs()).extracting(TvStatusReport.TvStatus::id, TvStatusReport.TvStatus::reachable)
                     .containsExactly(org.assertj.core.groups.Tuple.tuple("good", true),

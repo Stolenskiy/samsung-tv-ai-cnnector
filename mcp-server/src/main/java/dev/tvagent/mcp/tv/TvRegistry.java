@@ -3,6 +3,7 @@ package dev.tvagent.mcp.tv;
 import dev.tvagent.mcp.config.LoadedConfig;
 import dev.tvagent.mcp.config.TvAgentProperties;
 import dev.tvagent.tv.TokenStore;
+import dev.tvagent.tv.WakeOnLan;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -120,7 +121,7 @@ public class TvRegistry {
                 .collect(Collectors.joining(", ")) + ".";
     }
 
-    // Implements: FND-MCP-R4, TV-TOKEN-R3
+    // Implements: FND-MCP-R4, TV-TOKEN-R3, TV-WOL-R2, TV-WOL-R6
     private static List<String> validate(final List<TvAgentProperties.Tv> tvs) {
         final List<String> found = new ArrayList<>();
         final Set<String> ids = new HashSet<>();
@@ -142,6 +143,13 @@ public class TvRegistry {
             }
             if (tv.wsPort() < 1 || tv.wsPort() > 65_535) {
                 found.add(label + " has an invalid ws-port " + tv.wsPort() + ".");
+            }
+            if (!isBlank(tv.mac()) && !WakeOnLan.isValidMac(tv.mac())) {
+                found.add(label + " has an invalid mac: write it as AA:BB:CC:DD:EE:FF or AA-BB-CC-DD-EE-FF.");
+            }
+            if (!WakeOnLan.isValidBroadcast(tv.wolBroadcast())) {
+                found.add(label + " has an invalid wol-broadcast '" + tv.wolBroadcast() + "': use an IPv4 address "
+                        + "such as 255.255.255.255 or the broadcast address of the TV's subnet.");
             }
         }
         final List<String> defaults = tvs.stream().filter(TvAgentProperties.Tv::isDefault)

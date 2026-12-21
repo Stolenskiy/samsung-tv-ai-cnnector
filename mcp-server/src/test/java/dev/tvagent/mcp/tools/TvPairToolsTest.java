@@ -44,10 +44,10 @@ class TvPairToolsTest {
         final TvStatusTools statusTools;
 
         Fixture(final FakeTv fake, final Duration pairingTimeout, final String id) {
-            tv = new TvAgentProperties.Tv(id, "Fake QN85C", List.of("bedroom"), fake.host(), null, fake.restPort(),
+            tv = new TvAgentProperties.Tv(id, "Fake QN85C", List.of("bedroom"), fake.host(), null, null, fake.restPort(),
                     fake.wsPort(), true);
             final TvRegistry registry = new TvRegistry(LoadedConfig.of(new TvAgentProperties(List.of(tv), TIMEOUT,
-                    pairingTimeout)));
+                    pairingTimeout, null)));
             channels = new TvChannels(store, new RemoteChannel(TIMEOUT, pairingTimeout));
             pairTools = new TvPairTools(registry, channels, tvAgentHome);
             statusTools = new TvStatusTools(registry, new StatusProbe(TIMEOUT), tvAgentHome, channels);

@@ -41,12 +41,14 @@ of version control.
 tv-agent:
   status-timeout: 3s            # optional; how long tv_status waits for a TV
   pairing-timeout: 30s          # optional; how long tv_pair waits for you to accept the prompt
+  power-on-timeout: 20s         # optional; how long tv_power_on waits for the TV to report "on"
   tvs:
     - id: qn85c                 # short id used in tool calls and logs
       name: Samsung QN85C 65    # free text
       rooms: [bedroom, спальня] # aliases you may say ("on the bedroom TV")
       host: 192.0.2.10          # IP address of the TV
-      mac: "00:00:5E:00:53:01"  # Wi-Fi or Ethernet MAC, for Wake-on-LAN
+      mac: "00:00:5E:00:53:01"  # for Wake-on-LAN: the wifiMac field of the TV's device info
+      # wol-broadcast: 192.0.2.255  # optional; where wake packets go (default 255.255.255.255)
       default: true             # used when you don't name a TV
       # rest-port: 8001         # optional; ws-port: 8002 (the TV's secure remote-control port)
     - id: living-room
@@ -69,6 +71,15 @@ TV certificate's fingerprint are stored in `TV_AGENT_HOME/secrets/tv-<tv id>.tok
 If you denied the prompt, allow "TV Agent" in the TV's Device Connection Manager (Settings >
 General > External Device Manager) and pair again. After a TV is replaced or reset, pairing reports
 `CERTIFICATE_CHANGED`; pair again with `reset: true`.
+
+## Turn a TV on
+
+Ask Claude, for example "Turn on the bedroom TV" (tool `tv_power_on`). It sends Wake-on-LAN packets
+to the TV's `mac` and waits until the TV reports power state "on" (up to 20 seconds unless
+`power-on-timeout` is set). The TV needs "Power On with Mobile" switched on (see Requirements). A TV
+in standby may still answer the network with an empty power state, so `tv_status` showing a TV as
+reachable does not mean it is on. If nothing happens, set `wol-broadcast` to the broadcast address
+of the TV's subnet.
 
 ## Register in Claude Desktop
 

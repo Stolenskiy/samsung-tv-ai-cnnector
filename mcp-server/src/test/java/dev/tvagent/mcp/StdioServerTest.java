@@ -87,6 +87,35 @@ class StdioServerTest {
     }
 
     @Test
+    @DisplayName("TV-WOL-R3, TV-WOL-R8: the jar serves tv_power_on; a TV that reports on gives ALREADY_ON")
+    void servesTvPowerOnOverStdio() throws Exception {
+        try (FakeTv fake = FakeTv.builder().powerState("on").start()) {
+            writeConfig("""
+                    tv-agent:
+                      power-on-timeout: 3s
+                      tvs:
+                        - id: qn85c
+                          host: %s
+                          rest-port: %d
+                          mac: "00:00:5E:00:53:00"
+                          wol-broadcast: 127.0.0.1
+                    """.formatted(fake.host(), fake.restPort()));
+            final StdioMcpSession session = start();
+            final JsonNode tools;
+            final JsonNode call;
+            try (session) {
+                session.initialize(TIMEOUT);
+                tools = session.listTools(TIMEOUT);
+                call = session.callTool("tv_power_on", Map.of(), TIMEOUT);
+            }
+            assertThat(tools.path("tools").findValuesAsString("name")).contains("tv_status", "tv_pair", "tv_power_on");
+            assertThat(StdioMcpSession.text(call)).contains("\"status\":\"ALREADY_ON\"", "\"tv\":\"qn85c\"")
+                    .doesNotContain("00:00:5E:00:53:00");
+            assertThat(session.nonJsonRpcLines()).isEmpty();
+        }
+    }
+
+    @Test
     @DisplayName("FND-MCP-R3, TV-STATUS-R7: without config.yml the server starts and explains what to create")
     void startsWithoutConfig() {
         final StdioMcpSession session = start();

@@ -62,9 +62,10 @@ public final class TvAgentConfigLoader {
                 new PropertySourcesPlaceholdersResolver(environment));
         try {
             final TvAgentProperties bound = binder.bindOrCreate(PREFIX, TvAgentProperties.class);
-            return new TvAgentProperties(List.of(), bound.statusTimeout(), bound.pairingTimeout());
+            return new TvAgentProperties(List.of(), bound.statusTimeout(), bound.pairingTimeout(),
+                    bound.powerOnTimeout());
         } catch (final BindException e) {
-            return new TvAgentProperties(List.of(), null, null);
+            return new TvAgentProperties(List.of(), null, null, null);
         }
     }
 

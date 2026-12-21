@@ -3,6 +3,7 @@ package dev.tvagent.mcp.config;
 import dev.tvagent.tv.RemoteChannel;
 import dev.tvagent.tv.StatusProbe;
 import dev.tvagent.tv.TokenStore;
+import dev.tvagent.tv.WakeOnLan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -28,5 +29,10 @@ public class TvClientConfiguration {
     @Bean
     RemoteChannel remoteChannel(final TvAgentProperties properties) {
         return new RemoteChannel(CHANNEL_CONNECT_TIMEOUT, properties.pairingTimeout());
+    }
+
+    @Bean
+    WakeOnLan wakeOnLan() {
+        return new WakeOnLan(WakeOnLan.DEFAULT_PORT);
     }
 }

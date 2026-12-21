@@ -14,11 +14,11 @@ class TvRegistryTest {
 
     private static TvAgentProperties.Tv tv(final String id, final String name, final List<String> rooms,
                                            final boolean isDefault) {
-        return new TvAgentProperties.Tv(id, name, rooms, "192.0.2.1", null, 8001, 8002, isDefault);
+        return new TvAgentProperties.Tv(id, name, rooms, "192.0.2.1", null, null, 8001, 8002, isDefault);
     }
 
     private static TvRegistry registry(final TvAgentProperties.Tv... tvs) {
-        return new TvRegistry(LoadedConfig.of(new TvAgentProperties(List.of(tvs), Duration.ofSeconds(1), null)));
+        return new TvRegistry(LoadedConfig.of(new TvAgentProperties(List.of(tvs), Duration.ofSeconds(1), null, null)));
     }
 
     private static final TvAgentProperties.Tv QN85C = tv("qn85c", "Samsung QN85C 65", List.of("bedroom", "Спальня"), true);
@@ -73,7 +73,7 @@ class TvRegistryTest {
         final TvRegistry registry = registry(
                 tv("qn85c", "A", List.of(), true),
                 tv("QN85C", "B", List.of(), true),
-                new TvAgentProperties.Tv(null, "C", List.of(), null, null, 8001, 8002, false));
+                new TvAgentProperties.Tv(null, "C", List.of(), null, null, null, 8001, 8002, false));
         assertThat(registry.problems()).containsExactlyInAnyOrder(
                 "Duplicate TV id 'QN85C'.",
                 "TV #3 has no id.",
@@ -88,10 +88,26 @@ class TvRegistryTest {
         final TvRegistry registry = registry(
                 tv("../bedroom", "A", List.of(), true),
                 tv("living room", "B", List.of(), false),
-                new TvAgentProperties.Tv("kids-tv_2", "C", List.of(), "192.0.2.3", null, 8001, 0, false));
+                new TvAgentProperties.Tv("kids-tv_2", "C", List.of(), "192.0.2.3", null, null, 8001, 0, false));
         assertThat(registry.problems()).containsExactlyInAnyOrder(
                 "TV '../bedroom': the id may contain only letters, digits, '-' and '_' (it names the token file).",
                 "TV 'living room': the id may contain only letters, digits, '-' and '_' (it names the token file).",
                 "TV 'kids-tv_2' has an invalid ws-port 0.");
+    }
+
+    @Test
+    @DisplayName("AC1 TV-WOL-R6, AC5 TV-WOL-R2: a malformed mac or wol-broadcast is a configuration problem; "
+            + "both MAC forms and a blank broadcast are fine")
+    void reportsMalformedMacAndBroadcast() {
+        final TvRegistry registry = registry(
+                new TvAgentProperties.Tv("a", "A", List.of(), "192.0.2.1", "00:00:5E:00:53:01", null, 8001, 8002, true),
+                new TvAgentProperties.Tv("b", "B", List.of(), "192.0.2.2", "00-00-5e-00-53-02", " ", 8001, 8002, false),
+                new TvAgentProperties.Tv("c", "C", List.of(), "192.0.2.3", "00005E005303", "192.0.2.255", 8001, 8002, false),
+                new TvAgentProperties.Tv("d", "D", List.of(), "192.0.2.4", null, "192.0.2", 8001, 8002, false));
+        assertThat(registry.problems()).containsExactlyInAnyOrder(
+                "TV 'c' has an invalid mac: write it as AA:BB:CC:DD:EE:FF or AA-BB-CC-DD-EE-FF.",
+                "TV 'd' has an invalid wol-broadcast '192.0.2': use an IPv4 address such as 255.255.255.255 or the "
+                        + "broadcast address of the TV's subnet.");
+        assertThat(registry.all().get(1).wolBroadcast()).isEqualTo("255.255.255.255");
     }
 }
