@@ -53,7 +53,12 @@ JDK 25 is required. Config for real TVs: `~/.tv-agent/config.yml` (example in `R
   dependencies or constraints needs the user's approval.
 - Put requirement IDs in test names or `@DisplayName`, and `// Implements: <ID>` at the method
   that implements a requirement, so `grep <ID>` finds spec, code and tests.
-- When reality differs from the spec, fix the spec and add a changelog line saying why.
+- When reality differs from the spec, fix the spec and add a changelog line saying why. A
+  statement about how a library, protocol or TV behaves names the source you opened (library
+  file and version, doc URL, or a `docs/device/` entry); one you have not checked goes under Open
+  questions or is marked where it stands ("Inferred from <what>, not observed"), never into the
+  changelog as fact: later sessions build on these lines. This holds for spec lines and
+  `docs/device/` entries.
 - `features.json`: change only `status`, `spec`, `passes`, `notes`; add entries with a reason in `notes`;
   never delete entries or rewrite another feature's scope. `passes` becomes true only after the
   automated checks pass and, if `on_device` is set, after the user confirmed it in this session.
@@ -64,16 +69,22 @@ JDK 25 is required. Config for real TVs: `~/.tv-agent/config.yml` (example in `R
   (`tv-client`, later `memory`) stay free of Spring.
 - Small commits that reference the feature ID, e.g. `F-TV-001: store tokens per TV`. Commit to
   `main`. No AI attribution lines in commits.
+- Talk to the user in Ukrainian; write everything in the repository in English. Ukrainian text
+  such as TV menu labels or sample user requests is quoted as data.
 - Leave the tree clean and verify green.
 
 ## Session end
 
 1. Run `./scripts/verify.sh`.
 2. Run an independent review of the diff against the spec: the `spec-reviewer` subagent
-   (`.claude/agents/spec-reviewer.md`), or any reviewer that has not seen the session.
+   (`.claude/agents/spec-reviewer.md`), or any reviewer that has not seen the session. Wait for
+   its report before touching the state files; check each finding against the code or spec and
+   fix the confirmed ones, and if code, tests or the spec changed, run step 1 again.
 3. Update `features.json`, the spec status, `docs/device/qn85c.md` if hardware was touched, and
-   `PROGRESS.md` ("Current state" rewritten, 3–6 lines appended to "Session log").
-4. Commit.
+   `PROGRESS.md` ("Current state" rewritten, 3–6 lines appended to "Session log"). Take test
+   counts and timings from the last verify run.
+4. If anything besides `features.json`, the spec status and `PROGRESS.md` changed after step 3,
+   go back to step 1; otherwise commit.
 5. Report to the user: what changed, what is verified, what needs their action.
 
 ## Stop and ask the user when

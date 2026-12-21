@@ -1,6 +1,6 @@
 ---
 name: on-device-check
-description: Prepare, run and record a hardware check on a real Samsung TV with the user — announce what will change on screen, give exact steps, ask what the TV shows, record dated results in docs/device/<tv>.md and update specs. Use whenever a spec's verification has an on-device step, for the E2 device spike, or when behaviour on the real TV is in doubt.
+description: Prepares, runs and records a hardware check on a real Samsung TV with the user — announces what will change on screen, gives exact steps, asks what the TV shows, records dated results in docs/device/ and updates specs. Use whenever a spec's verification has an on-device step, for device spikes, or when behaviour on the real TV is in doubt and a read-only probe cannot settle it.
 ---
 
 # On-device check
@@ -34,8 +34,9 @@ Agents cannot see the TV. The user is the only source of visual truth.
 - For a spike, fill the Result column of the matrix in its spec as well.
 - If a result contradicts a spec or the fake TV, update both in the same commit with a changelog
   line that cites the device entry.
-- In `features.json`, set `passes: true` only for features whose on-device step the user
-  confirmed in this session; otherwise `status: awaiting-device-check`.
+- In `features.json`, set `status: done` and `passes: true` only for features whose on-device
+  step the user confirmed in this session. An implemented feature or a started spike whose
+  on-device step is still unconfirmed gets `status: awaiting-device-check`.
 
 ## 4. Clean up
 

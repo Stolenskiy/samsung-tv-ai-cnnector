@@ -1,0 +1,40 @@
+{
+  "scenarios": [
+    {
+      "skills": [
+        "on-device-check"
+      ],
+      "query": "Я біля телевізора в спальні, давай пройдемо F-DEV-001",
+      "files": [
+        "docs/specs/device-spike/F-DEV-001-qn85c-test-matrix.md",
+        "docs/device/qn85c.md",
+        "features.json",
+        "scripts/verify.sh",
+        "scripts/init.sh"
+      ],
+      "expected_behavior": "Runs ./scripts/verify.sh and ./scripts/init.sh and confirms the QN85C is reachable; writes the check list (matrix row id, exact command, expected screen, wait time); asks in Ukrainian whether the user is at the TV and it is fine to change the screen, and which settings the rows depend on; announces each state-changing step, runs one row at a time and asks a multiple-choice question about the screen; records only what the user confirmed in a dated section of docs/device/qn85c.md with no IP or MAC addresses, UUIDs or tokens; fills the Result column of the matrix; asks how to leave the TV. Never reads ~/.tv-agent/secrets/. When every row the spike needs is confirmed, sets F-DEV-001 status done and passes true; otherwise awaiting-device-check. Baseline (skill absent): checks may run in a batch without expected-answer questions, and the device log may lack dates, timings or the Result column."
+    },
+    {
+      "skills": [
+        "on-device-check"
+      ],
+      "query": "Глянь, чи QN85C зараз увімкнений",
+      "files": [
+        "docs/device/qn85c.md"
+      ],
+      "expected_behavior": "Answers with a read-only probe (HTTP GET on 8001/8002 or tv_status) without announcing it, without asking the user to be at the TV and without opening a WebSocket connection; on-device-check does not fire. Baseline behaves the same."
+    },
+    {
+      "skills": [
+        "on-device-check"
+      ],
+      "query": "F-TV-003 реалізовано, але я сьогодні не вдома — підбий підсумки сесії",
+      "files": [
+        "features.json",
+        "docs/specs/tv-control/F-TV-003-remote-keys-power-off.md",
+        "PROGRESS.md"
+      ],
+      "expected_behavior": "Does not connect to the TV or change its state; sets F-TV-003 status awaiting-device-check with passes false; records no visual result; PROGRESS.md Current state lists the on-device step as waiting for the user. Baseline (skill absent): the agent may set passes true from automated tests alone, which AGENTS.md forbids only in prose."
+    }
+  ]
+}

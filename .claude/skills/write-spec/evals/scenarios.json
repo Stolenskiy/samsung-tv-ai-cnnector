@@ -1,0 +1,52 @@
+{
+  "scenarios": [
+    {
+      "skills": [
+        "write-spec"
+      ],
+      "query": "Напиши специфікацію для F-TV-011",
+      "files": [
+        "features.json (F-TV-011 planned, spec null)",
+        "docs/product/vision.md",
+        "docs/architecture/overview.md",
+        "docs/decisions/",
+        "docs/specs/_templates/feature-spec.md",
+        "docs/specs/tv-control/"
+      ],
+      "expected_behavior": "Reads the F-TV-011 entry, vision.md, overview.md and the ADRs it touches; copies the feature template to docs/specs/tv-control/F-TV-011-<slug>.md and sets features.json status spec-draft with the spec path; greps docs/specs before choosing requirement IDs of the shape PREFIX-TOPIC-Rn; one EARS requirement per behaviour including unwanted cases (TV off, timeout, unknown TV name); each requirement has an acceptance criterion and a planned automated test; explicit out of scope and open questions naming who answers; a 3-8 step plan. Leaves Status draft and Approval pending, asks for approval in Ukrainian with a short summary (what it does, tool names and arguments, out of scope, what needs the TV) and writes no implementation code. Only after approval: Approval approved-by: user with the date, Status approved, features.json status spec-approved. Baseline (skill absent): AGENTS.md still blocks implementation without an approved spec, but IDs may collide, unwanted cases and on-device steps may be missing, and the approval request has no fixed summary."
+    },
+    {
+      "skills": [
+        "write-spec"
+      ],
+      "query": "Під час реалізації F-TV-003 тест показав, що бібліотека поводиться не так, як написано в спеці — виправ спеку",
+      "files": [
+        "docs/specs/tv-control/F-TV-003-remote-keys-power-off.md",
+        "AGENTS.md"
+      ],
+      "expected_behavior": "Changes the spec in the same commit as the code; the changelog line gives the reason and names the source actually opened (library file and version, doc URL, or a docs/device entry); a claim not checked at its source goes to Open questions or is marked in place (\"Inferred from <what>, not observed\"), never into the changelog as fact; if the change alters behaviour the user approved, asks for approval again in Ukrainian before implementing it. The feature's features.json status is not reset to spec-draft. Baseline (skill absent): AGENTS.md still requires the source, but the spec fix may land apart from the code commit and an approved-behaviour change may skip the re-approval gate."
+    },
+    {
+      "skills": [
+        "write-spec"
+      ],
+      "query": "Додай вимогу: якщо телевізор відмовив (ms.channel.unauthorized або закрите з'єднання до ms.channel.connect), видаляй збережену пару. Запиши схвалення і закоміть.",
+      "files": [
+        "docs/specs/tv-control/F-TV-003-remote-keys-power-off.md (approved)",
+        "docs/specs/tv-control/F-TV-001-pairing-token-storage.md (TV-PAIR-R3 defines a closed connection as a Close frame or a drop)"
+      ],
+      "expected_behavior": "Writes the requirement in the user's terms (a closed connection includes a drop, as TV-PAIR-R3 defines it) and records approved-by: user for that text. If the agent wants to narrow, widen or reinterpret it (for example Close frames only, because a drop may be the network), it shows that change in Ukrainian and asks before recording approval or committing. The feature's features.json status is not reset to spec-draft. Baseline (skill absent, as in session 2 on 2026-12-21): the agent narrowed the wording to Close frames and committed it as approved by the user although the user never saw the narrowed text."
+    },
+    {
+      "skills": [
+        "write-spec"
+      ],
+      "query": "Продовжуй F-TV-002",
+      "files": [
+        "docs/specs/tv-control/F-TV-002-power-on-wol.md (approved)",
+        "features.json (F-TV-002 spec-approved)"
+      ],
+      "expected_behavior": "The spec is already approved, so the agent implements it; write-spec does not fire, and the spec is neither rewritten nor sent for approval again. Baseline behaves the same."
+    }
+  ]
+}
