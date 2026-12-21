@@ -1,6 +1,6 @@
 # F-TV-002: Power on with Wake-on-LAN
 
-- Status: approved
+- Status: implemented (AC4 on device pending)
 - Approval: approved-by: user, 2026-12-21 (changes of 2026-12-21; first version 2026-12-20)
 - Epic: E1-tv-control · Depends on: F-FND-004
 - Parent docs: `docs/product/vision.md` (S5, S7; C7), ADR-0006, ADR-0007

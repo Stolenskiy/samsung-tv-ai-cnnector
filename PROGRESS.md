@@ -2,36 +2,46 @@
 
 ## Current state
 
-Rewritten by every session. Last update: 2026-12-21 (end of session 2, F-TV-001 device check).
+Rewritten by every session. Last update: 2026-12-21 (end of session 3, F-TV-002).
 
-- Works: E0 is done (F-FND-001..005). F-TV-001 is done: AC6 confirmed by the user at the QN85C
-  on 2026-12-20 and again in session 2. The QN85C is paired (`tv_status`: `paired: true`).
+- Works: E0 is done (F-FND-001..005). F-TV-001 is done. F-TV-002 (`tv_power_on`, Wake-on-LAN) is
+  implemented and waits for AC4 at the QN85C (`awaiting-device-check`). The QN85C is paired.
   Pairings live in `TV_AGENT_HOME/secrets/tv-<id>.token`, which agents must not read.
-  `./scripts/verify.sh` is green with 92 tests.
-- Broken: no failing check. Two gaps found in session 2 (`docs/device/qn85c.md`, "AC6
-  repeated, and Q5"):
-  - A token revoked on the TV brings the prompt back (spec Q5). By the code, a channel tool would
-    then show an unannounced prompt and return `TIMEOUT` after 5 s. Fix approved for F-TV-003
-    (TV-REVOKE-R1..R3, 2026-12-21): the channel gate deletes a pairing that the TV does not let
-    in within 5 s (`NOT_PAIRED`), or when the connection ends before `ms.channel.connect`
-    (`UNAUTHORIZED`: unauthorized event, Close frame or drop).
-  - The server ignores `notifications/cancelled`, so a cancelled `tv_pair` holds the connection
-    for up to 30 s. Tracked as F-TV-011 (planned, after F-TV-010).
+  `./scripts/verify.sh` is green with 120 tests.
+- Found this session: the QN85C in standby answers `GET /api/v2/` with `PowerState: ""`
+  (`docs/device/qn85c.md`, "REST answer in standby"). `tv_power_on` decides "on" by `PowerState`.
+  `tv_status` still reports such a TV as `reachable: true`; its description does not say that
+  `powerState` other than `on` means not on (F-FND-004 scope, not changed).
+- Broken: no failing check. Known gaps: F-TV-003 TV-REVOKE-R1..R3 (approved, not implemented);
+  the server ignores `notifications/cancelled` (F-TV-011, planned).
 - Waiting for the user:
+  - F-TV-002 AC4: from standby, `tv_power_on` turns the QN85C on within 15 s. All three TVs
+    in `~/.tv-agent/config.yml` have a `mac` in a valid form (checked 2026-12-21; whether it is
+    the `wifiMac` was not compared). "Power On with Mobile" must be on; try `wol-broadcast` with
+    the subnet broadcast if the default does not wake it. Restart the MCP server first;
   - deleting the leftover `~/.tv-agent/secrets/qn85c.token` (agents must not touch `secrets/`);
-  - the F-DEV-001 spike at the QN85C;
-  - at the next visit: the Access Notification item, whether a prompt goes away when the
-    connection closes (F-TV-003 Q3), what the TV sends when a prompt is denied (Q4), and the
-    00:16:58 screen (not confirmed yet).
+  - the F-DEV-001 spike at the QN85C, and at the next visit: Access Notification, whether a
+    prompt goes away when the connection closes (F-TV-003 Q3), what a denied prompt sends (Q4).
 - Next:
-  - If the user is at the TV: F-DEV-001 with the `on-device-check` skill. TV menus are in
-    Ukrainian: give menu paths in Ukrainian.
-  - Otherwise: F-TV-002 (Wake-on-LAN), then F-TV-004. F-TV-003, 005, 006 and 007 are unblocked
-    (F-TV-001 is `done`); F-TV-003 includes the approved TV-REVOKE-R1..R3.
+  - If the user is at the TV: F-TV-002 AC4 with the `on-device-check` skill, then F-DEV-001
+    (TV menus are in Ukrainian: give menu paths in Ukrainian).
+  - Otherwise: F-TV-004, then F-TV-003 (includes TV-REVOKE-R1..R3). F-TV-005, 006, 007 follow
+    their dependencies.
 
 ## Session log
 
 Newest first, 3–6 lines per session.
+
+### 2026-12-21, session 3 (F-TV-002 Wake-on-LAN)
+
+- Read-only probe: the QN85C in standby (user confirmed) answers `/api/v2/` with `PowerState: ""`.
+  The user approved spec changes: "on" means `PowerState` `on`, `wol-broadcast` validated,
+  `SEND_FAILED` and `NOT_STARTED` added.
+- Implemented `WakeOnLan` (tv-client), a fake TV that wakes on magic packets, and `tv_power_on`
+  with `wol-broadcast` and `power-on-timeout`. Verify green, 120 tests (38.7 s of test time).
+- Spec review (Sonnet subagent, user's choice for this project): no unmet requirements; fixed
+  four unsourced or ambiguous lines (R5 order, `wifiMac`, README, a fake comment).
+- AC4 not run: F-TV-002 is `awaiting-device-check`.
 
 ### 2026-12-20/21, session 2 (F-TV-001 AC6 repeat, Q5)
 

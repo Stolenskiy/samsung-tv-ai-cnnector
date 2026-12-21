@@ -116,7 +116,7 @@
       "title": "Power on with Wake-on-LAN",
       "epic": "E1-tv-control",
       "spec": "docs/specs/tv-control/F-TV-002-power-on-wol.md",
-      "status": "spec-approved",
+      "status": "awaiting-device-check",
       "depends_on": [
         "F-FND-004"
       ],
@@ -125,7 +125,7 @@
         "on_device": "From standby, the QN85C turns on within 15 s after tv_power_on."
       },
       "passes": false,
-      "notes": ""
+      "notes": "2026-12-21: implemented, automated checks green (verify, 120 tests). Waiting for AC4 at the QN85C with the user (from standby, on within 15 s after tv_power_on). Spec changed and approved by the user the same day: the QN85C in standby answers GET /api/v2/ with PowerState \"\", so \"on\" means PowerState on (docs/device/qn85c.md). Open: which broadcast address wakes it (Q1) and whether it still answers or wakes after a long standby (Q2, DEV-POWER-R2..R4)."
     },
     {
       "id": "F-TV-004",
