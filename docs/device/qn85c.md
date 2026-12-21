@@ -133,6 +133,20 @@ steps 2 and 3.
 - For the next visit (the user, 2026-12-21): which menu item and value Access Notification really
   is, and whether a prompt goes away from the screen when the client closes the connection.
 
+## REST answer in standby (2026-12-21, read-only, standby confirmed by the user)
+
+Method: `./scripts/init.sh` smoke (`tv_status`) at about 19:08, then `curl -m 3` `GET /api/v2/` on
+port 8001 at 19:09:03 and 19:10:22, printing only `PowerState`. Firmware: not read. The user
+confirmed right after the second probe that the TV was off with the remote (standby); how long it
+had been off is not known.
+
+- HTTP 200 with the full device info, `PowerState: ""` (empty string) both times; `tv_status`
+  reported `reachable: true`, `powerState: ""`.
+- When the TV was on (2026-12-20, sections above), `PowerState` was `on`. So an answer on 8001
+  does not mean the TV is on; F-TV-002 decides "on" by `PowerState` (spec changelog 2026-12-21).
+- Not covered: whether the TV still answers after 30+ minutes of standby, and the timed
+  procedure of DEV-POWER-R2 (1 min after `KEY_POWER`). Both rows stay open.
+
 ## Open questions for the E2 spike
 
 Pairing deny and port 8001 (prompt and token reuse: see the pairing section above), Wake-on-LAN over Wi-Fi from standby, each launch-ladder step for Netflix
