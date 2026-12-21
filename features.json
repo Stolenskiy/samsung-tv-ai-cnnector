@@ -174,7 +174,7 @@
         "on_device": "KEY_HOME shows the home bar; tv_power_off turns the QN85C off."
       },
       "passes": false,
-      "notes": "2026-12-21: before implementing, get the user's decision on F-TV-001 spec Q6: a token revoked on the TV brings the pairing prompt back, so a key sent after a revocation would show an unannounced prompt (docs/device/qn85c.md, \"AC6 repeated, and Q5\"). 2026-12-21: decided and approved by the user: TV-REVOKE-R1..R3, AC6 and AC7 in the spec (the channel gate deletes a pairing the TV does not let in within 5 s or refuses explicitly)."
+      "notes": "2026-12-21: before implementing, get the user's decision on F-TV-001 spec Q6: a token revoked on the TV brings the pairing prompt back, so a key sent after a revocation would show an unannounced prompt (docs/device/qn85c.md, \"AC6 repeated, and Q5\"). 2026-12-21: decided and approved by the user: TV-REVOKE-R1..R3, AC6 and AC7 in the spec (the channel gate deletes a pairing the TV does not let in within 5 s or when the connection ends before ms.channel.connect: ms.channel.unauthorized, a Close frame or a drop)."
     },
     {
       "id": "F-TV-007",

@@ -120,8 +120,8 @@ explicit: a prompt must never appear by surprise while someone is watching.
     the pairing and returns `NOT_PAIRED`, with a hint that a prompt may be on the screen and
     that `tv_pair` pairs again. The deadline stays 5 s.
   - The TV refuses it (`ms.channel.unauthorized`, or the connection closes before
-    `ms.channel.connect`, as R3 defines it): the gate deletes the pairing too, and the result
-    stays `UNAUTHORIZED` with a hint naming `tv_pair`.
+    `ms.channel.connect`, as TV-REVOKE-R3 defines it): the gate deletes the pairing too, and the
+    result stays `UNAUTHORIZED` with a hint naming `tv_pair`.
   - `tv_pair` is unchanged: its refusals keep the stored pairing (AC2).
 
 ## Verification

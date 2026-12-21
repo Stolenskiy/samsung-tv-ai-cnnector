@@ -20,9 +20,10 @@ A pairing can be revoked on the TV (Device Connection Manager). The QN85C then s
 prompt again to a client that connects with the old token, instead of letting it in or refusing
 it (F-TV-001 Q5, `docs/device/qn85c.md`, 2026-12-21). Inferred from the code, not observed:
 unhandled, every channel tool would show that prompt unannounced. `tv_send_keys` is the first
-channel tool, so the shared channel gate (`TvChannels.open`) gets the rule here; F-TV-005 (its
-WebSocket steps), 006, 007 and 008 inherit it through the gate, and their `NOT_PAIRED`
-requirements stay as they are. Trade-offs the user accepted (2026-12-21): a TV that needs more
+channel tool, so the shared channel gate (`TvChannels.open`) gets the rule here; F-TV-006, 007
+and 008 inherit it through the gate, and their `NOT_PAIRED` requirements stay as they are.
+F-TV-005's WebSocket steps inherit it too and keep TV-LAUNCH-R8 (skip when unpaired).
+Trade-offs the user accepted (2026-12-21): a TV that needs more
 than 5 s to let a valid token in, or a network drop before `ms.channel.connect`, loses the
 pairing and needs one announced `tv_pair`. Deleting a pairing also drops the pinned certificate
 (one file holds both, TV-TOKEN-R1), so the next `tv_pair` trusts on first use again
@@ -52,17 +53,18 @@ later command connect with it again; what the TV then shows is Q4.
   `ms.channel.connect` arrives within the connect deadline of 5 s, then the channel gate
   (`TvChannels.open`, which every channel tool uses) shall close the connection, delete the
   stored pairing for that TV and return `NOT_PAIRED`. The deadline stays 5 s: on the QN85C a
-  valid token got in within 1.4–1.5 s including TLS (`docs/device/qn85c.md`, 2026-12-20), and
-  the margin is for a TV that is waking up.
+  valid token got in within 1.4–1.5 s from the start of the call (`docs/device/qn85c.md`,
+  2026-12-20; TLS is part of that call, `RemoteChannel.open`), and the margin is for a TV that
+  is waking up.
 - **TV-REVOKE-R2** The `NOT_PAIRED` result of TV-REVOKE-R1 shall say that the TV did not let the
   stored pairing in within 5 s and that it was deleted, that a pairing prompt from "TV Agent"
   may be on the TV screen now, and that pairing again needs `tv_pair`, announced to the user
   first.
-- **TV-REVOKE-R3** If a pairing is stored for the TV and the TV refuses the channel connection,
-  with `ms.channel.unauthorized` or by closing the connection before `ms.channel.connect` (Close
-  frame or a dropped connection, as TV-PAIR-R3 defines it), then the channel gate shall delete
-  the stored pairing for that TV and return `UNAUTHORIZED` with a hint that pairing again needs
-  `tv_pair`, announced to the user first.
+- **TV-REVOKE-R3** If a pairing is stored for the TV, the channel's WebSocket opens, and the TV
+  refuses the connection, with `ms.channel.unauthorized` or by closing the connection before
+  `ms.channel.connect` (Close frame or a dropped connection, as TV-PAIR-R3 defines it), then the
+  channel gate shall delete the stored pairing for that TV and return `UNAUTHORIZED` with a hint
+  that pairing again needs `tv_pair`, announced to the user first.
 
 ## Acceptance criteria
 
@@ -78,7 +80,8 @@ later command connect with it again; what the TV then shows is Q4.
   longer grants, and the fake stays silent; with a test deadline shorter than 5 s,
   `tv_send_keys` returns `NOT_PAIRED` with the R2 hint, the fake TV sees the connection closed
   and receives no key, the pairing file is gone and `tv_status` reports `paired: false`. A check
-  in the same test class asserts that the production deadline is 5 s.
+  in the same `*SendKeys*` class (placed in `dev.tvagent.mcp.config` to read the package-private
+  `CHANNEL_CONNECT_TIMEOUT`) asserts that the production deadline is 5 s.
 - **AC7** (TV-REVOKE-R3): with a stored pairing, the fake TV answers the channel with DENY, CLOSE
   and DROP in turn: each time `tv_send_keys` returns `UNAUTHORIZED` with the hint naming
   `tv_pair`, the pairing file is gone and the fake TV receives no key. `tv_pair` without `reset`,
@@ -98,7 +101,7 @@ later command connect with it again; what the TV then shows is Q4.
   the QN85C screen? The user checks at the next visit; the answer changes only the R2 wording.
 - Q4: What does the QN85C send when the user denies a prompt shown to a revoked token:
   `ms.channel.unauthorized`, a Close frame, a drop or nothing? R1 and R3 cover all four, so the
-  answer changes no behaviour (the user, at the next visit or DEV-PAIR-R3).
+  answer changes no requirement (the user, at the next visit or DEV-PAIR-R3).
 
 ## Verification
 
@@ -111,9 +114,10 @@ later command connect with it again; what the TV then shows is Q4.
 2. `sendKeys` in `tv-client`, allow-list, `tv_send_keys`.
 3. Revoked or refused pairing in the channel gate (TV-REVOKE-R1..R3): `TokenStore` delete;
    `ChannelResult.NotPaired` carries the reason for the R2 hint; `TvChannels.open` deletes on
-   `TIMEOUT` or `UNAUTHORIZED` with a stored pairing; `tv_pair` outcomes unchanged (TV-PAIR-R7);
-   `docs/architecture/overview.md` updated. Tests in the `*SendKeys*` class so the verification
-   command runs them.
+   `TIMEOUT` or `UNAUTHORIZED` with a stored pairing; the tool tells the R3 `UNAUTHORIZED` of
+   the gate apart from other failures and adds the hint naming `tv_pair`; `tv_pair` outcomes
+   unchanged (TV-PAIR-R7); `docs/architecture/overview.md` updated. Tests in the `*SendKeys*`
+   class so the verification command runs them.
 4. `tv_power_off` with state checks.
 5. On-device AC5.
 
@@ -127,5 +131,7 @@ later command connect with it again; what the TV then shows is Q4.
   committed as approved in b3b6f84, was never shown to the user and is withdrawn. R2's hint no
   longer claims a cause the gate cannot see. Inferences marked; F-TV-005 added to the inherit
   list; AC6, AC7 and plan step 3 completed; Q4 added. No other behaviour change.
+- 2026-12-21, after the second review: F-TV-005 inherit wording; R3 and AC6 ("after the
+  WebSocket opens", test class package); plan step 3 names the R3 hint; Q4 wording.
 - 2026-12-20: approved by the user.
 - 2026-12-20: created (draft).
